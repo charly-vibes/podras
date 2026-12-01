@@ -19,7 +19,7 @@ use super::detectors::Vocabulary;
 use super::git::commit_exists;
 use super::{Candidate, CandidateKind, Evidence, EvidenceKind};
 use crate::brief::BriefInputs;
-use crate::health::links::tokenize;
+use crate::health::links::tokenize_joined;
 
 /// Note-derived candidates from the reader's latest branch entry.
 pub(super) fn note_candidates(
@@ -62,9 +62,9 @@ pub(super) fn note_candidates(
 
 /// Commit-shaped tokens in a note body that no git object resolves.
 fn unresolved_commit_tokens(repo: &Path, body: &str) -> BTreeSet<String> {
-    tokenize(body)
-        .map(str::to_ascii_lowercase)
-        .filter(|token| commit_shaped(token) && !commit_exists(repo, token))
+    tokenize_joined(body)
+        .map(|token| token.trim_matches('.').to_ascii_lowercase())
+        .filter(|token| !token.is_empty() && commit_shaped(token) && !commit_exists(repo, token))
         .collect()
 }
 

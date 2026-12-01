@@ -2,17 +2,21 @@
 //!
 //! Responsibilities:
 //! - select active changes inside the candidate window;
-//! - drop changes whose id or title names a tracker id;
+//! - drop changes whose id, title, or change-directory commit body names a
+//!   tracker id;
 //! - attach the newest commit touching the change's directory as evidence.
 //!
 //! Rationale: a young spec change with no tracker link is work in flight that
-//! nothing can report on. A change whose directory has no commit is dropped
-//! rather than emitted without resolvable provenance.
+//! nothing can report on. The id and title naming no tracker id is not proof
+//! on its own: the newest commit touching the change directory may link it in
+//! its body, and such a change is not a candidate. A change whose directory
+//! has no commit is dropped rather than emitted without resolvable
+//! provenance.
 
 use std::path::Path;
 
 use super::detectors::Vocabulary;
-use super::git::commit_touching;
+use super::git::{commit_body_touching, commit_touching};
 use super::{Candidate, CandidateKind, Evidence, EvidenceKind};
 use crate::brief::BriefInputs;
 use crate::health::links::SIGNAL_HORIZON_DAYS;
@@ -35,7 +39,7 @@ pub(super) fn unlinked_spec_candidates(
         .iter()
         .filter(|item| is_active_change(item))
         .filter(|item| !links_tracker(item, vocabulary))
-        .filter_map(|item| unlinked_candidate(repo, item))
+        .filter_map(|item| unlinked_candidate(repo, item, vocabulary))
         .collect()
 }
 
@@ -57,9 +61,15 @@ fn links_tracker(item: &WorkItem, vocabulary: &Vocabulary) -> bool {
 }
 
 /// One candidate proven by the newest commit touching the change directory.
-fn unlinked_candidate(repo: &Path, item: &WorkItem) -> Option<Candidate> {
+fn unlinked_candidate(repo: &Path, item: &WorkItem, vocabulary: &Vocabulary) -> Option<Candidate> {
     let path = format!("{SPECS_CHANGES_DIR}/{}", item.id);
     let sha = commit_touching(repo, &path)?;
+    // The newest commit touching the change directory may name a tracker in
+    // its body even though the change id and title do not: that is a linked
+    // change, not work in flight. A body fetch failure degrades to unlinked.
+    if commit_body_touching(repo, &path).is_some_and(|body| vocabulary.names_tracker(&body)) {
+        return None;
+    }
     Some(Candidate {
         kind: CandidateKind::UnlinkedSpecChange,
         summary: format!("openspec change `{}` links no tracker id", item.id),

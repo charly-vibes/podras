@@ -184,6 +184,251 @@ fn harvest_idempotent_provenance() {
     }
 }
 
+/// Fixture with one known `foo-` export id and a note body under test.
+fn note_fixture(body: &str) -> TempRepo {
+    let repo = TempRepo::new();
+    repo.beads_jsonl(&[("foo-aaa", "Known prefix work", "open")]);
+    repo.whisper_branch("main", body);
+    repo
+}
+
+fn note_reference_candidates(repo: &TempRepo) -> Vec<String> {
+    let context = ReadContext {
+        repo_root: repo.root().to_path_buf(),
+        as_of: Some(
+            chrono::NaiveDate::from_ymd_opt(2026, 11, 18).expect("valid fixture evaluation date"),
+        ),
+        branch: Some("main".to_string()),
+    };
+    let inputs = collect_with_home(&context, None).expect("collect fixture inputs");
+    let harvest = podras::harvest::assemble(repo.root(), &inputs);
+    harvest
+        .candidates
+        .iter()
+        .filter(|candidate| candidate.kind.as_str() == "note_reference_unresolved")
+        .map(|candidate| candidate.summary.clone())
+        .collect()
+}
+
+/// A filesystem path whose middle component looks like a tracker id is prose,
+/// not a reference: no candidate may fire for either the path or its trailing
+/// commit-shaped component.
+#[test]
+fn path_like_note_reference_yields_no_candidates() {
+    let repo = note_fixture("Synced from /opt/foo-bar/abc1234 today.");
+    assert_eq!(
+        note_reference_candidates(&repo),
+        Vec::<String>::new(),
+        "a filesystem path must not become a tracker or commit candidate"
+    );
+}
+
+/// Over-suppression guard: a genuinely absent id with a known prefix still
+/// yields exactly one tracker candidate.
+#[test]
+fn unresolved_tracker_id_still_flagged() {
+    let repo = note_fixture("See foo-bar-xyz1 for background.");
+    assert_eq!(note_reference_candidates(&repo).len(), 1);
+}
+
+/// A trailing sentence period does not hide an unresolved id.
+#[test]
+fn unresolved_tracker_id_with_trailing_period_still_flagged() {
+    let repo = note_fixture("See foo-bar-xyz1.");
+    let summaries = note_reference_candidates(&repo);
+    assert_eq!(summaries.len(), 1, "{summaries:?}");
+    assert!(summaries[0].contains("foo-bar-xyz1"), "{}", summaries[0]);
+}
+
+/// A real commit named with a trailing period resolves: no candidate.
+#[test]
+fn real_commit_with_trailing_period_resolves() {
+    let repo = TempRepo::new();
+    repo.beads_jsonl(&[("foo-aaa", "Known prefix work", "open")]);
+    repo.write("src/landed.rs", "// landed\n");
+    repo.commit_at("2026-11-15T00:00:00Z", "landed work");
+    let sha = repo.git(&["rev-parse", "--short=7", "HEAD"]);
+    repo.whisper_branch("main", &format!("Landed in {sha}."));
+    assert_eq!(
+        note_reference_candidates(&repo),
+        Vec::<String>::new(),
+        "a real commit named with a trailing period must resolve"
+    );
+}
+
+/// A glued config path token matches nothing: no candidate.
+#[test]
+fn config_path_note_reference_yields_no_candidates() {
+    let repo = note_fixture("Check .beads/issues.jsonl for the export.");
+    assert_eq!(
+        note_reference_candidates(&repo),
+        Vec::<String>::new(),
+        "a config path must not become a candidate"
+    );
+}
+
+/// Harvest's orphan-commit view of one fixture: summaries of candidates whose
+/// kind is `orphan_commit`.
+fn orphan_candidate_summaries(repo: &TempRepo) -> Vec<String> {
+    let context = ReadContext {
+        repo_root: repo.root().to_path_buf(),
+        as_of: Some(
+            chrono::NaiveDate::from_ymd_opt(2026, 11, 18).expect("valid fixture evaluation date"),
+        ),
+        branch: Some("main".to_string()),
+    };
+    let inputs = collect_with_home(&context, None).expect("collect fixture inputs");
+    let harvest = podras::harvest::assemble(repo.root(), &inputs);
+    harvest
+        .candidates
+        .iter()
+        .filter(|candidate| candidate.kind.as_str() == "orphan_commit")
+        .map(|candidate| candidate.summary.clone())
+        .collect()
+}
+
+/// Fixture with one open bead and one in-window commit: `subject`, optionally
+/// carrying a commit body. The seed commit sits outside the harvest window.
+fn orphan_fixture(subject: &str, body: Option<&str>) -> TempRepo {
+    let repo = TempRepo::new();
+    repo.beads_jsonl(&[("podras-abc", "Harvest visibility", "open")]);
+    repo.commit_at("2026-11-01T00:00:00Z", "podras-abc seed tracker");
+    repo.write("src/orphan.rs", "// no tracker id names this file\n");
+    repo.git_at("2026-11-15T00:00:00Z", &["add", "-A"]);
+    match body {
+        Some(body) => repo.git_at(
+            "2026-11-15T00:00:00Z",
+            &["commit", "-m", subject, "-m", body],
+        ),
+        None => repo.git_at("2026-11-15T00:00:00Z", &["commit", "-m", subject]),
+    };
+    repo
+}
+
+/// A commit whose subject is inert but whose BODY names an open bead id is
+/// linked work, not an orphan: the body scan is part of the filter.
+#[test]
+fn body_naming_tracker_not_orphan() {
+    let repo = orphan_fixture("add orphan module", Some("Tracked as podras-abc."));
+    assert!(
+        orphan_candidate_summaries(&repo).is_empty(),
+        "a body naming an open bead id suppresses the orphan candidate"
+    );
+}
+
+/// A commit whose subject and body name no tracker id and touch no open path
+/// is still exactly one orphan candidate.
+#[test]
+fn inert_commit_still_flagged() {
+    let repo = orphan_fixture("add orphan module", Some("Purely mechanical."));
+    let summaries = orphan_candidate_summaries(&repo);
+    assert_eq!(summaries.len(), 1, "{summaries:?}");
+    assert!(
+        summaries[0].contains("add orphan module"),
+        "{}",
+        summaries[0]
+    );
+}
+
+/// A commit whose body names an open work-item path token is linked work: the
+/// path scan is symmetric over subject and body.
+#[test]
+fn body_naming_open_path_not_orphan() {
+    let repo = TempRepo::new();
+    repo.beads_jsonl(&[("podras-abc", "src/body_link.rs follow-up", "open")]);
+    repo.commit_at("2026-11-01T00:00:00Z", "podras-abc seed tracker");
+    repo.write("src/body_link.rs", "// linked work\n");
+    repo.git_at("2026-11-15T00:00:00Z", &["add", "-A"]);
+    repo.git_at(
+        "2026-11-15T00:00:00Z",
+        &[
+            "commit",
+            "-m",
+            "add helper",
+            "-m",
+            "Implements src/body_link.rs.",
+        ],
+    );
+    assert!(
+        orphan_candidate_summaries(&repo).is_empty(),
+        "a body naming an open work path suppresses the orphan candidate"
+    );
+}
+
+/// Summaries of the `unlinked_spec_change` candidates of an assembler run.
+fn spec_candidate_summaries(repo: &TempRepo) -> Vec<String> {
+    let context = ReadContext {
+        repo_root: repo.root().to_path_buf(),
+        as_of: Some(
+            chrono::NaiveDate::from_ymd_opt(2026, 11, 18).expect("valid fixture evaluation date"),
+        ),
+        branch: Some("main".to_string()),
+    };
+    let inputs = collect_with_home(&context, None).expect("collect fixture inputs");
+    podras::harvest::assemble(repo.root(), &inputs)
+        .candidates
+        .iter()
+        .filter(|candidate| candidate.kind.as_str() == "unlinked_spec_change")
+        .map(|candidate| candidate.summary.clone())
+        .collect()
+}
+
+/// Fixture with one open bead and one in-window commit touching the change
+/// directory, `body` optionally appended to the subject as a commit body.
+fn spec_fixture(change: &str, body: Option<&str>) -> TempRepo {
+    let repo = TempRepo::new();
+    repo.beads_jsonl(&[("podras-abc", "Harvest visibility", "open")]);
+    repo.commit_at("2026-11-01T00:00:00Z", "podras-abc seed tracker");
+    repo.spec_change(change, "# Unlinked change\n");
+    repo.set_mtime(
+        &format!("openspec/changes/{change}/proposal.md"),
+        "2026-11-15T00:00:00Z",
+    );
+    repo.git_at("2026-11-15T00:00:00Z", &["add", "-A"]);
+    match body {
+        Some(body) => repo.git_at(
+            "2026-11-15T00:00:00Z",
+            &["commit", "-m", "draft spec change", "-m", body],
+        ),
+        None => repo.git_at(
+            "2026-11-15T00:00:00Z",
+            &["commit", "-m", "draft spec change"],
+        ),
+    };
+    repo
+}
+
+/// A change whose id and title name no tracker id but whose newest
+/// change-directory commit names one in its BODY is linked, not unlinked.
+#[test]
+fn body_naming_tracker_not_unlinked_spec() {
+    let repo = spec_fixture("no-bead-change", Some("Tracked as podras-abc."));
+    assert!(
+        spec_candidate_summaries(&repo).is_empty(),
+        "a change-dir commit body naming an open bead id suppresses the unlinked spec candidate"
+    );
+}
+
+/// A change whose id, title, and change-dir commit body name no tracker id is
+/// still exactly one unlinked_spec_change candidate naming the change id.
+#[test]
+fn inert_spec_change_still_flagged() {
+    let repo = spec_fixture("no-bead-change", Some("Purely mechanical."));
+    let summaries = spec_candidate_summaries(&repo);
+    assert_eq!(summaries.len(), 1, "{summaries:?}");
+    assert!(summaries[0].contains("no-bead-change"), "{}", summaries[0]);
+}
+
+/// A change whose id itself names a tracker id is never flagged, body aside.
+#[test]
+fn spec_change_with_tracker_id_not_flagged() {
+    let repo = spec_fixture("podras-xyz", None);
+    assert!(
+        spec_candidate_summaries(&repo).is_empty(),
+        "a change id naming a tracker id suppresses the unlinked spec candidate"
+    );
+}
+
 /// Fixture whose notes exist only under a temporary global whisper store.
 fn repo_with_global_note_only() -> (TempRepo, tempfile::TempDir, ReadContext) {
     let repo = fixture();

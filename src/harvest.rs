@@ -143,7 +143,7 @@ pub fn assemble(repo: &Path, inputs: &BriefInputs) -> Harvest {
     // export every reference would look unresolved, which is a false positive.
     if !vocabulary.ids.is_empty() {
         candidates.extend(notes::note_candidates(repo, inputs, &vocabulary));
-        candidates.extend(git::orphan_commit_candidates(inputs, &vocabulary));
+        candidates.extend(git::orphan_commit_candidates(repo, inputs, &vocabulary));
         candidates.extend(specs::unlinked_spec_candidates(repo, inputs, &vocabulary));
     }
 

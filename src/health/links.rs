@@ -83,6 +83,20 @@ pub(crate) fn tokenize(text: &str) -> impl Iterator<Item = &str> {
     .filter(|token| !token.is_empty())
 }
 
+/// Split prose into id-shaped tokens like [`tokenize`], but keeping `/` and `.`
+/// inside one token, so a filesystem path such as `/opt/bogart-releases/faf662e`
+/// is never misread as a tracker id or commit.
+pub(crate) fn tokenize_joined(text: &str) -> impl Iterator<Item = &str> {
+    text.split(|character: char| {
+        !(character.is_ascii_alphanumeric()
+            || character == '-'
+            || character == '_'
+            || character == '/'
+            || character == '.')
+    })
+    .filter(|token| !token.is_empty())
+}
+
 /// Path-like tokens in an item title, e.g. `src/health.rs`.
 pub(crate) fn path_tokens(title: Option<&str>) -> BTreeSet<String> {
     title

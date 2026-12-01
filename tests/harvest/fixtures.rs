@@ -67,7 +67,9 @@ pub(crate) fn fixture() -> common::TempRepo {
 
     repo.spec_change("no-bead-change", "# Unlinked change\n");
     repo.set_mtime("openspec/changes/no-bead-change/proposal.md", IN_WINDOW);
-    repo.commit_at(IN_WINDOW, "podras-abc draft spec change");
+    // The change commit sits outside the harvest window and names no tracker
+    // id, so the change stays unlinked while its file mtime marks it active.
+    repo.commit_at("2026-11-01T00:00:00Z", "draft spec change");
 
     repo.write("src/orphan.rs", "// no tracker id names this file\n");
     repo.commit_at(IN_WINDOW, "add orphan module");

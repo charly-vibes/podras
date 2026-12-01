@@ -7,8 +7,9 @@
 //!
 //! Rationale: a commit nobody can link to work is a real mismatch, but only in
 //! the same fourteen-day window the health signals use. Arguments are passed
-//! directly, never through a shell, so subject text is inert.
+//! directly, never through a shell, so subject and body text are inert.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;
 
@@ -17,8 +18,17 @@ use super::{Candidate, CandidateKind, Evidence, EvidenceKind};
 use crate::brief::BriefInputs;
 use crate::model::RecentEvent;
 
+/// Separator between a sha and its body inside one `%H%x1f%B` record.
+const SHA_BODY_SEP: char = '\x1f';
+/// Separator between commit records in one `log --format` output.
+const RECORD_SEP: char = '\x1e';
+
 /// Window commits that name no tracker id and touch no open work path.
+///
+/// The scan is symmetric over subject and commit body: either naming an open
+/// tracker id or work path means the commit is linked, not orphaned.
 pub(super) fn orphan_commit_candidates(
+    repo: &Path,
     inputs: &BriefInputs,
     vocabulary: &Vocabulary,
 ) -> Vec<Candidate> {
@@ -26,13 +36,48 @@ pub(super) fn orphan_commit_candidates(
         return Vec::new();
     };
     let evaluation = evaluation_date(inputs);
-    git.recent
+    let window: Vec<&RecentEvent> = git
+        .recent
         .iter()
         .filter(|event| within_window(event.committed_at.date_naive(), evaluation))
+        .collect();
+    let shas: Vec<&str> = window.iter().map(|event| event.sha.as_str()).collect();
+    let bodies = window_bodies(repo, &shas);
+    window
+        .into_iter()
         .filter(|event| {
-            !vocabulary.names_tracker(&event.subject) && !vocabulary.touches_path(&event.subject)
+            let body = bodies
+                .get(event.sha.as_str())
+                .map(String::as_str)
+                .unwrap_or_default();
+            !vocabulary.names_tracker(&event.subject)
+                && !vocabulary.names_tracker(body)
+                && !vocabulary.touches_path(&event.subject)
+                && !vocabulary.touches_path(body)
         })
         .map(orphan_candidate)
+        .collect()
+}
+
+/// Bodies of `shas`, one bounded query, keyed by full sha.
+///
+/// Bodies are best-effort: any git failure yields an empty map, the same
+/// degrade-quietly posture as the rest of the module. Records are split on
+/// [`RECORD_SEP`], each carrying `sha` then the full body.
+pub(super) fn window_bodies(repo: &Path, shas: &[&str]) -> BTreeMap<String, String> {
+    if shas.is_empty() {
+        return BTreeMap::new();
+    }
+    let format = format!("--format=%H{SHA_BODY_SEP}%B{RECORD_SEP}");
+    let mut args: Vec<&str> = vec!["log", "--no-walk", &format];
+    args.extend(shas.iter().copied());
+    let Some(output) = run_git(repo, &args) else {
+        return BTreeMap::new();
+    };
+    output
+        .split(RECORD_SEP)
+        .filter_map(|record| record.split_once(SHA_BODY_SEP))
+        .map(|(sha, body)| (sha.trim().to_string(), body.trim().to_string()))
         .collect()
 }
 
@@ -59,6 +104,14 @@ fn short_sha(sha: &str) -> &str {
 /// The newest commit touching `path`, read-only and bounded to one query.
 pub(super) fn commit_touching(repo: &Path, path: &str) -> Option<String> {
     run_git(repo, &["log", "-1", "--format=%H", "--", path]).filter(|sha| !sha.is_empty())
+}
+
+/// Body of the newest commit touching `path`, read-only and bounded to one query.
+///
+/// A trimmed empty body or any git failure yields `None`, so callers degrade to
+/// the no-link reading rather than inventing one.
+pub(super) fn commit_body_touching(repo: &Path, path: &str) -> Option<String> {
+    run_git(repo, &["log", "-1", "--format=%B", "--", path]).filter(|body| !body.is_empty())
 }
 
 /// Whether `token` resolves to a commit object.

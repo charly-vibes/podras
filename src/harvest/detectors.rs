@@ -18,7 +18,8 @@ use chrono::NaiveDate;
 use super::Candidate;
 use crate::brief::BriefInputs;
 use crate::health::links::{
-    SIGNAL_HORIZON_DAYS, names_tracker, open_work_paths, tokenize, touches_path, tracker_prefix,
+    SIGNAL_HORIZON_DAYS, names_tracker, open_work_paths, tokenize_joined, touches_path,
+    tracker_prefix,
 };
 
 /// Repository-relative path of the beads export.
@@ -82,11 +83,20 @@ impl Vocabulary {
     }
 
     /// Tracker-shaped tokens absent from the full export, lowercased and sorted.
+    ///
+    /// Tokens keep `/` and `.` joined (see [`tokenize_joined`]) so a filesystem
+    /// path like `/opt/foo-bar/abc1234` never yields a tracker-shaped token;
+    /// the leading `.` is trimmed so sentence punctuation does not hide a
+    /// reference. The known prefix is the token's first `-` segment, so an id
+    /// carrying further hyphens (`foo-bar-xyz1`) still matches prefix `foo`.
     pub(super) fn unresolved_tracker_tokens(&self, text: &str) -> BTreeSet<String> {
-        tokenize(text)
-            .map(str::to_ascii_lowercase)
+        tokenize_joined(text)
+            .map(|token| token.trim_matches('.').to_ascii_lowercase())
             .filter(|token| {
-                tracker_prefix(token).is_some_and(|prefix| self.prefixes.contains(prefix))
+                !token.is_empty()
+                    && token
+                        .split_once('-')
+                        .is_some_and(|(prefix, _)| self.prefixes.contains(prefix))
                     && !self.ids.contains(token)
             })
             .collect()
