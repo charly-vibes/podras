@@ -42,6 +42,15 @@ jobs:
         with:
           key: linux
 
+      # The committed renders must match a regeneration at their own
+      # evaluation date — including the cli_version stamped by the release
+      # bump itself. A bump commit that forgets `podras brief --write` fails
+      # here, before minutes of cross-compilation (the 0.3.0/0.3.1 lesson).
+      - name: Committed renders drift gate
+        run: |
+          cargo build --bin podras
+          scripts/guards/brief-drift.sh
+
       - name: Install aarch64 cross-compile toolchain
         run: |
           sudo apt-get update
