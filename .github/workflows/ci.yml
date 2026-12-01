@@ -76,6 +76,14 @@ jobs:
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then mode=fail; fi
           just record-check "$mode"
 
+      # Committed renders must match a regeneration at their own evaluation
+      # date — catches a version bump that forgot `podras brief --write` on
+      # every push, not only at release time (0.3.0/0.3.1 lesson).
+      - name: Committed renders drift gate
+        run: |
+          cargo build --bin podras
+          scripts/guards/brief-drift.sh
+
       # Run the exact same command as local development
       - name: Run CI pipeline
         run: just ci
