@@ -1,0 +1,9 @@
+id = "no-verb-writes-invariants"
+description = ""
+archetype = ""
+status = "active"
+superseded_by = ""
+authored_with = "0.13.0"
+
+[tests]
+cargo = [{ flags = "no_verb_writes_invariants" }]

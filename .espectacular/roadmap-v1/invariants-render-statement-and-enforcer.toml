@@ -1,0 +1,9 @@
+id = "invariants-render-statement-and-enforcer"
+description = ""
+archetype = ""
+status = "active"
+superseded_by = ""
+authored_with = "0.13.0"
+
+[tests]
+cargo = [{ flags = "invariants_render_statement_and_enforcer" }]
