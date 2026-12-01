@@ -53,7 +53,7 @@ jobs:
       # The record consumes an installed kaya (SEC-06: pinned like every other
       # ecosystem tool — a broken upstream release cannot break this repo's CI).
       - name: Install kaya (pinned)
-        run: cargo install --locked kaya@0.4.1
+        run: cargo install --locked kaya-vibes@0.4.1  # bin: kaya (crate renamed upstream from kaya)
 
       - name: Install bd (beads, pinned §4, checksum-verified)
         run: |
