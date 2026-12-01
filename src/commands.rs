@@ -134,6 +134,10 @@ fn assemble_with_roadmap(repo: &Path, inputs: &crate::brief::BriefInputs) -> Bri
 /// reference unresolved — and warned about — in a repository with no openspec
 /// store.
 fn openspec_ids(inputs: &crate::brief::BriefInputs) -> Vec<String> {
+    // `SpecSummary.changes` carries BOTH the change and the spec directories:
+    // the specs reader chains them (src/readers/specs.rs `present`). Splitting
+    // that field at the source would silently empty this set and make every
+    // `enforced_by` reference unresolved.
     let mut ids: Vec<String> = inputs
         .specs
         .iter()

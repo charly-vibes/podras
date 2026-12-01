@@ -23,7 +23,7 @@ prose. Harvest candidates are proposals, never decisions. This repo's own
   policing); sharing a type would couple their futures.
   Alternatives considered: reuse `Enforcement` — rejected, models the wrong
   axis (per issue #3, axis 3).
-- Decision: `enforced_by` is a single non-empty string ref (scenario/spec/test
+- Decision: `enforced_by` is a single non-empty string ref (scenario/spec
   id), not a list. One canonical enforcer keeps the index honest; multiple
   enforcers get multiple rows.
   Alternatives considered: `enforced_by = []` list — rejected for now; add

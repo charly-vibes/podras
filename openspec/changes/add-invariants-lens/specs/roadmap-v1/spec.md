@@ -50,7 +50,7 @@ lens-only `ROADMAP.md` and full-envelope `ROADMAP.json`.
 ### Requirement: Invariants are always-true properties with named enforcers
 
 `[[invariants]]` entries SHALL carry `id`, `statement`, `enforced_by` (a
-scenario, spec, or test reference), `enforcement_class`
+scenario or spec reference), `enforcement_class`
 (`by_construction | by_policy | human_review`), and `revoke_by`. The lens SHALL
 render, per invariant, the statement's id, its `enforced_by` reference, and its
 `enforcement_class` — never rewritten prose. No verb SHALL create, edit, or
@@ -72,13 +72,13 @@ remove an invariant: admission and revocation are human edits of the file, and
 ### Requirement: Harvest flags invariants whose enforcer is missing
 
 An admitted invariant whose `enforced_by` reference resolves to no known
-scenario, spec, or test id SHALL emit one `invariant_enforcer_missing` roadmap
+spec or change id SHALL emit one `invariant_enforcer_missing` roadmap
 warning naming the invariant id and the unresolved reference. The warning SHALL
 be advisory: exit 0, no verdict change, no roadmap byte change. An invariant
 whose reference resolves SHALL emit nothing.
 
 #### Scenario: stale_enforced_by_ref_is_flagged
 
-- **WHEN** `podras brief --json` runs on a fixture repository whose roadmap file declares an invariant with `enforced_by` naming no known scenario, spec, or test id, and a second fixture whose invariant references an existing scenario id
+- **WHEN** `podras brief --json` runs on a fixture repository whose roadmap file declares an invariant with `enforced_by` naming no known spec or change id, and a second fixture whose invariant references an existing spec id
 - **THEN** the first emits exactly one `invariant_enforcer_missing` warning naming the id and reference, the second emits none, both exits stay 0, `health.signals` carries no roadmap code, and no roadmap, curation, or tracker byte changes
 - **VERIFIES** [[roadmap.v1.stale_enforced_by_ref_is_flagged]]

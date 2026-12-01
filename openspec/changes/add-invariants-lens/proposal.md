@@ -14,8 +14,8 @@ guarantees. Filed as
 ## What Changes
 
 - Add a fourth decision table `[[invariants]]` to `.podras/roadmap.toml`
-  (sibling of `[[no_gos]]`): `id`, `statement`, `enforced_by` (scenario/spec/
-  test ref), `enforcement_class` (`by_construction | by_policy | human_review`),
+  (sibling of `[[no_gos]]`): `id`, `statement`, `enforced_by` (scenario or
+  spec ref), `enforcement_class` (`by_construction | by_policy | human_review`),
   `revoke_by`. Admission is a human edit of the file — no verb writes it.
 - `roadmap` lens renders an Invariants section (statement + `enforced_by` +
   class), bounded and deterministic like bets and no-gos; brief envelope's

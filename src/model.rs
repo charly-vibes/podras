@@ -475,7 +475,7 @@ pub struct NoGoView {
 pub struct InvariantView {
     /// Slug identifier, unique among invariants.
     pub id: String,
-    /// Scenario, spec, or test reference that enforces the invariant.
+    /// Scenario or spec reference that enforces the invariant.
     pub enforced_by: String,
     /// Declared enforcement class.
     pub enforcement_class: crate::roadmap::file::EnforcementClass,

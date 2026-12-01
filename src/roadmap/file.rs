@@ -144,7 +144,7 @@ pub struct InvariantEntry {
     pub id: String,
     /// The always-true property, verbatim.
     pub statement: String,
-    /// Scenario, spec, or test reference that enforces the invariant.
+    /// Scenario or spec reference that enforces the invariant.
     pub enforced_by: String,
     /// Declared enforcement class.
     pub enforcement_class: EnforcementClass,

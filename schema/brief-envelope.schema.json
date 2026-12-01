@@ -455,7 +455,7 @@
       "type": "object",
       "properties": {
         "enforced_by": {
-          "description": "Scenario, spec, or test reference that enforces the invariant.",
+          "description": "Scenario or spec reference that enforces the invariant.",
           "type": "string"
         },
         "enforcement_class": {

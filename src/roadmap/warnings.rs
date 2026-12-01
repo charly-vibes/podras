@@ -334,7 +334,7 @@ fn invariant_warnings(
                 code: RoadmapWarningKind::InvariantEnforcerMissing,
                 subject: invariant.id.clone(),
                 detail: format!(
-                    "enforced_by `{}` names no known spec, change, or test id",
+                    "enforced_by `{}` names no known spec or change id",
                     invariant.enforced_by
                 ),
             });
