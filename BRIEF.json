@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-11-18",
-    "generated_at": "2026-12-01T15:07:13.235015627Z",
+    "generated_at": "2026-12-01T15:14:45.309018082Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-01T14:38:25Z",
+        "observed_at": "2026-12-01T15:09:44Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -32,7 +32,7 @@
       {
         "name": "whisper",
         "status": "present",
-        "observed_at": "2026-11-27T20:26:17Z",
+        "observed_at": "2026-12-01T15:09:02Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -57,33 +57,33 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "30837589c401723caed69c151257b4efc3973291",
+        "committed_at": "2026-12-01T15:09:44Z",
+        "subject": "chore(wai): close session (v0.3.0 released, handoff 2026-12-01)",
+        "outcome": null
+      },
+      {
+        "sha": "2b3e7352da1b49f9de7ae1fa532d101a3216c979",
+        "committed_at": "2026-12-01T15:09:12Z",
+        "subject": "chore(whisper): close-session handoff + render/binary-lag env note",
+        "outcome": null
+      },
+      {
+        "sha": "4c25edcea3f7b2976d9e8a23246b1712dbaa7bcf",
+        "committed_at": "2026-12-01T15:08:10Z",
+        "subject": "chore(espectacular): scenario contracts for the synced invariants requirements",
+        "outcome": null
+      },
+      {
+        "sha": "d92858c381096ba9c86c693b2e9c86a92888b697",
+        "committed_at": "2026-12-01T15:07:16Z",
+        "subject": "chore(openspec): archive add-invariants-lens (delta row sync + render regen)",
+        "outcome": null
+      },
+      {
         "sha": "9c774292c4e6a624334c61b9f5d41d5bb11b5b4e",
         "committed_at": "2026-12-01T14:38:25Z",
         "subject": "chore(release): bump to 0.3.0",
-        "outcome": null
-      },
-      {
-        "sha": "d959b38d7900fe9ce25ef8acf063d5469983a3f2",
-        "committed_at": "2026-12-01T14:34:51Z",
-        "subject": "docs(invariants): enforced_by is a scenario or spec reference, resolved against spec/change ids",
-        "outcome": null
-      },
-      {
-        "sha": "3539cbdc1caf305925896866bd26c2bb6caca269",
-        "committed_at": "2026-12-01T14:34:50Z",
-        "subject": "fix(harvest): dot-suffixed references resolve again; one git call per spec change",
-        "outcome": null
-      },
-      {
-        "sha": "59dbb23fc66b392d58319ec129b453a9eebbe16d",
-        "committed_at": "2026-12-01T14:15:15Z",
-        "subject": "chore(beads): close gh#1-3 tickets after implementation (6 closed, lanes/estimates/acceptance on file)",
-        "outcome": null
-      },
-      {
-        "sha": "7f3b5ff6279ec7455cc2b985e2569ede910e0415",
-        "committed_at": "2026-12-01T14:14:47Z",
-        "subject": "feat(roadmap): invariants lens — schema, render, envelope, warning (add-invariants-lens)",
         "outcome": null
       }
     ],
@@ -102,12 +102,83 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 78
+        "recent": 82
       }
     },
-    "head_sha": "9c774292c4e6a624334c61b9f5d41d5bb11b5b4e",
-    "source_hash": "7ad9b2378d1dd79b2fec0f7359f795e4ff9fcd18aea61033ee59b65206967fea",
-    "warnings": []
+    "head_sha": "30837589c401723caed69c151257b4efc3973291",
+    "source_hash": "64df72803f63ca38b9c73fadf8c00eeae94742956053e5631655bf812e04a1c7",
+    "warnings": [],
+    "roadmap": {
+      "identity": {
+        "path": "README.md",
+        "last_reviewed": "2026-12-01",
+        "next_review": "2026-12-15",
+        "staleness": "fresh"
+      },
+      "bets": [
+        {
+          "id": "upstream-beads-metadata-guard",
+          "title": "Land the upstream bd metadata guard",
+          "outcome": "beads#8641 lands with the guard maintainers choose (filing-time validation or a doctor check); our healed-rows evidence feeds the design.",
+          "horizon": "next",
+          "appetite_weeks": 2,
+          "owner": "charly",
+          "epic": null,
+          "status": "shaping",
+          "admitted_at": "2026-11-18",
+          "last_reviewed": "2026-12-01",
+          "review_or_kill": null,
+          "revive_when": null,
+          "killed_reason": null
+        }
+      ],
+      "no_gos": [
+        {
+          "id": "no-agent-roadmap-edits",
+          "reason": "Admission, deferral, and kill are human decisions; the bet verbs are the file's only writers and agents never edit it.",
+          "scope": "agents and automation working in this repository",
+          "enforcement": "human_review",
+          "revoke_by": "never — requires a new design decision",
+          "match_terms": [
+            "roadmap.toml"
+          ]
+        },
+        {
+          "id": "no-warning-promotes-to-verdict",
+          "reason": "Roadmap warnings are named advisories: the exit stays 0 and the health verdict never moves because one fired.",
+          "scope": "brief and roadmap render layer",
+          "enforcement": "automated",
+          "revoke_by": "never — requires a new design decision",
+          "match_terms": []
+        }
+      ],
+      "invariants": [
+        {
+          "id": "brief-is-deterministic",
+          "enforced_by": "brief-v1",
+          "enforcement_class": "by_construction"
+        },
+        {
+          "id": "harvest-proposes-never-decides",
+          "enforced_by": "brief-v1",
+          "enforcement_class": "by_policy"
+        },
+        {
+          "id": "reads-never-mutate",
+          "enforced_by": "roadmap-v1",
+          "enforcement_class": "by_construction"
+        }
+      ],
+      "review_due": {
+        "identity": "2026-12-15",
+        "roadmap": null
+      },
+      "warnings": [],
+      "truncation": {
+        "applied": false,
+        "omitted_counts": {}
+      }
+    }
   },
   "warnings": [],
   "hints": [],

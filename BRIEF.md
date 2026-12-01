@@ -30,12 +30,12 @@ none
 
 ## Recent
 
+- 30837589c401723caed69c151257b4efc3973291 chore(wai): close session (v0.3.0 released, handoff 2026-12-01) (2026-12-01T15:09:44Z)
+- 2b3e7352da1b49f9de7ae1fa532d101a3216c979 chore(whisper): close-session handoff + render/binary-lag env note (2026-12-01T15:09:12Z)
+- 4c25edcea3f7b2976d9e8a23246b1712dbaa7bcf chore(espectacular): scenario contracts for the synced invariants requirements (2026-12-01T15:08:10Z)
+- d92858c381096ba9c86c693b2e9c86a92888b697 chore(openspec): archive add-invariants-lens (delta row sync + render regen) (2026-12-01T15:07:16Z)
 - 9c774292c4e6a624334c61b9f5d41d5bb11b5b4e chore(release): bump to 0.3.0 (2026-12-01T14:38:25Z)
-- d959b38d7900fe9ce25ef8acf063d5469983a3f2 docs(invariants): enforced_by is a scenario or spec reference, resolved against spec/change ids (2026-12-01T14:34:51Z)
-- 3539cbdc1caf305925896866bd26c2bb6caca269 fix(harvest): dot-suffixed references resolve again; one git call per spec change (2026-12-01T14:34:50Z)
-- 59dbb23fc66b392d58319ec129b453a9eebbe16d chore(beads): close gh#1-3 tickets after implementation (6 closed, lanes/estimates/acceptance on file) (2026-12-01T14:15:15Z)
-- 7f3b5ff6279ec7455cc2b985e2569ede910e0415 feat(roadmap): invariants lens — schema, render, envelope, warning (add-invariants-lens) (2026-12-01T14:14:47Z)
-(78 more omitted)
+(82 more omitted)
 
 ## Health + confidence
 
@@ -47,11 +47,11 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
 | beads | present | 2026-12-01T14:14:58Z | fresh | none |
-| git | present | 2026-12-01T14:38:25Z | fresh | none |
+| git | present | 2026-12-01T15:09:44Z | fresh | none |
 | openspec | present | 2026-12-01T15:06:39Z | fresh | none |
-| whisper | present | 2026-11-27T20:26:17Z | fresh | none |
+| whisper | present | 2026-12-01T15:09:02Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | fresh | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-01T15:07:13Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-01T15:14:45Z; per-source observed_at and staleness are listed above.

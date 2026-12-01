@@ -1,0 +1,57 @@
+# Decision record for podras itself — human-admitted.
+#
+# Bets: the `bet add|admit|defer|kill` verbs are the only writers; agents
+# never edit this file. Invariants and no-gos: admission and revocation are
+# human edits of the file; `revoke_by` states the bar.
+
+[identity]
+path = "README.md"
+last_reviewed = "2026-12-01"
+next_review = "2026-12-15"
+
+[[bets]]
+id = "upstream-beads-metadata-guard"
+title = "Land the upstream bd metadata guard"
+outcome = "beads#8641 lands with the guard maintainers choose (filing-time validation or a doctor check); our healed-rows evidence feeds the design."
+horizon = "next"
+appetite_weeks = 2
+owner = "charly"
+status = "shaping"
+last_reviewed = "2026-12-01"
+
+[[no_gos]]
+id = "no-agent-roadmap-edits"
+reason = "Admission, deferral, and kill are human decisions; the bet verbs are the file's only writers and agents never edit it."
+scope = "agents and automation working in this repository"
+enforcement = "human_review"
+revoke_by = "never — requires a new design decision"
+match_terms = ["roadmap.toml"]
+
+[[no_gos]]
+id = "no-warning-promotes-to-verdict"
+reason = "Roadmap warnings are named advisories: the exit stays 0 and the health verdict never moves because one fired."
+scope = "brief and roadmap render layer"
+enforcement = "automated"
+revoke_by = "never — requires a new design decision"
+match_terms = []
+
+[[invariants]]
+id = "reads-never-mutate"
+statement = "Lens and brief commands write nothing: repository, tracker, and curation state change only through the declared verbs."
+enforced_by = "roadmap-v1"
+enforcement_class = "by_construction"
+revoke_by = "never — requires a new design decision"
+
+[[invariants]]
+id = "harvest-proposes-never-decides"
+statement = "Harvest emits candidates only; nothing auto-closes, kills, promotes, or mutates from a match."
+enforced_by = "brief-v1"
+enforcement_class = "by_policy"
+revoke_by = "never — requires a new design decision"
+
+[[invariants]]
+id = "brief-is-deterministic"
+statement = "Identical inputs at the same --as-of produce identical envelopes apart from generated_at."
+enforced_by = "brief-v1"
+enforcement_class = "by_construction"
+revoke_by = "never — requires a new design decision"
