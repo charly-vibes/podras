@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-11-18",
-    "generated_at": "2026-12-01T15:20:59.793772113Z",
+    "generated_at": "2026-12-01T15:55:08.055034783Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-01T14:14:58Z",
+        "observed_at": "2026-12-01T15:21:10Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-01T15:14:51Z",
+        "observed_at": "2026-12-01T15:22:22Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -57,6 +57,18 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "745e34c2affda61d8dfe68f1beeee630dc329f80",
+        "committed_at": "2026-12-01T15:22:22Z",
+        "subject": "chore(release): bump to 0.3.1",
+        "outcome": null
+      },
+      {
+        "sha": "a6e5ca051ea50ba857c61ec0b3694e7d644750fc",
+        "committed_at": "2026-12-01T15:21:10Z",
+        "subject": "fix(roadmap): render unadmitted bets as admitted: none, never a fabricated date",
+        "outcome": null
+      },
+      {
         "sha": "495cfad508778178f1927e8fc86479db848a600e",
         "committed_at": "2026-12-01T15:14:51Z",
         "subject": "chore(roadmap): admit podras's own decision record (v0.3.0 invariants live)",
@@ -72,18 +84,6 @@
         "sha": "2b3e7352da1b49f9de7ae1fa532d101a3216c979",
         "committed_at": "2026-12-01T15:09:12Z",
         "subject": "chore(whisper): close-session handoff + render/binary-lag env note",
-        "outcome": null
-      },
-      {
-        "sha": "4c25edcea3f7b2976d9e8a23246b1712dbaa7bcf",
-        "committed_at": "2026-12-01T15:08:10Z",
-        "subject": "chore(espectacular): scenario contracts for the synced invariants requirements",
-        "outcome": null
-      },
-      {
-        "sha": "d92858c381096ba9c86c693b2e9c86a92888b697",
-        "committed_at": "2026-12-01T15:07:16Z",
-        "subject": "chore(openspec): archive add-invariants-lens (delta row sync + render regen)",
         "outcome": null
       }
     ],
@@ -102,11 +102,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 83
+        "recent": 85
       }
     },
-    "head_sha": "495cfad508778178f1927e8fc86479db848a600e",
-    "source_hash": "2b41d62bbbc07d22e509fa3eaa7e9eaecb2654d37decb3ef582636c5c927ac14",
+    "head_sha": "745e34c2affda61d8dfe68f1beeee630dc329f80",
+    "source_hash": "6a6f178e1e803afdf50c87949d0136e1fde727a17e7ccb61eb544fa0729a73a6",
     "warnings": [],
     "roadmap": {
       "identity": {

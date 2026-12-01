@@ -30,12 +30,12 @@ none
 
 ## Recent
 
+- 745e34c2affda61d8dfe68f1beeee630dc329f80 chore(release): bump to 0.3.1 (2026-12-01T15:22:22Z)
+- a6e5ca051ea50ba857c61ec0b3694e7d644750fc fix(roadmap): render unadmitted bets as admitted: none, never a fabricated date (2026-12-01T15:21:10Z)
 - 495cfad508778178f1927e8fc86479db848a600e chore(roadmap): admit podras's own decision record (v0.3.0 invariants live) (2026-12-01T15:14:51Z)
 - 30837589c401723caed69c151257b4efc3973291 chore(wai): close session (v0.3.0 released, handoff 2026-12-01) (2026-12-01T15:09:44Z)
 - 2b3e7352da1b49f9de7ae1fa532d101a3216c979 chore(whisper): close-session handoff + render/binary-lag env note (2026-12-01T15:09:12Z)
-- 4c25edcea3f7b2976d9e8a23246b1712dbaa7bcf chore(espectacular): scenario contracts for the synced invariants requirements (2026-12-01T15:08:10Z)
-- d92858c381096ba9c86c693b2e9c86a92888b697 chore(openspec): archive add-invariants-lens (delta row sync + render regen) (2026-12-01T15:07:16Z)
-(83 more omitted)
+(85 more omitted)
 
 ## Health + confidence
 
@@ -46,12 +46,12 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-12-01T14:14:58Z | fresh | none |
-| git | present | 2026-12-01T15:14:51Z | fresh | none |
+| beads | present | 2026-12-01T15:21:10Z | fresh | none |
+| git | present | 2026-12-01T15:22:22Z | fresh | none |
 | openspec | present | 2026-12-01T15:06:39Z | fresh | none |
 | whisper | present | 2026-12-01T15:09:02Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | fresh | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-01T15:20:59Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-01T15:55:08Z; per-source observed_at and staleness are listed above.
