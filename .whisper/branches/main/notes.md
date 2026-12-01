@@ -460,3 +460,12 @@ Next: pick a thread — podras-ite (bd export double-encodes metadata.files as J
   Decisions/constraints: invariants admission is human-only — no verb writes [[invariants]]; this repo's own .podras/roadmap.toml must never be edited by agents (repo rule). Reverse harvest direction (scenario enforcing no invariant) descoped per add-invariants-lens design.md.
   
   Validation: just ci green (229 tests) at v0.3.0; brief-drift clean; ah check clean. Unknowns: none material.
+- 2026-12-01T17:17:11Z [id:7b196e953ede22e1dd6a96eb523f946c25d2fea6131ed6e19573a7369fcacfa8] (#resume-awaiting-upstream-8641) Format: 1 | 2026-12-01T14:16Z | repo charly-vibes/podras | branch main | HEAD 22ee6dd | session close #2 (supersedes the earlier close same day). Previous entry: f661126ac1cdf155d5a74976af05f81a214deba4b8444cfe476f6103c1ff4325.
+  
+  Objective: still the same thread — everything local is DONE and released. v0.3.1 shipped on top of v0.3.0 (admitted_at render fix, podras-jw6, closed). CI now green end-to-end with the committed-renders drift gate on every push and at release; kaya install fixed to kaya-vibes@0.4.1 (crate renamed upstream); checkouts are fetch-depth 0; ci timeout 30m.
+  
+  Exact next action: unchanged — watch gastownhall/beads#8641 for the maintainer's guard choice (we implement it); optionally PR charly-vibes/genesis#17 (redactor prose over-eating).
+  
+  Constraints worth keeping: drift gate in CI means every version bump MUST regenerate committed renders with a binary rebuilt AFTER the bump — target/debug can be stale (bit twice: cli_version drift shipped to CI twice before caught). Invariant/no-go admission stays human-edit only.
+  
+  Validation: just ci green locally; CI run 46696288876 success (all steps incl. drift gate). Unknowns: none.
