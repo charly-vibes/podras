@@ -26,7 +26,9 @@ jobs:
   ci:
     name: Test & Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Cold cache: full-history checkout + ecosystem installs + the drift
+    # gate's debug build + fmt/lint/test. 10m cancelled mid-suite (2026-12-01).
+    timeout-minutes: 30
     permissions:
       contents: read
 
