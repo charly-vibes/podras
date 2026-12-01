@@ -2,8 +2,8 @@
 //!
 //! Responsibilities:
 //! - render identity, bets grouped by horizon/status, parked items (including
-//!   those whose resurface trigger expired), no-gos, and advisory warnings in
-//!   one fixed order;
+//!   those whose resurface trigger expired), no-gos, invariants, and advisory
+//!   warnings in one fixed order;
 //! - keep every value on one line and every empty section an explicit `none`;
 //! - report truncation for bets and parked items.
 //!
@@ -43,6 +43,7 @@ pub fn render(brief: &Brief) -> Result<String> {
     render_bets(&mut out, view);
     render_parked(&mut out, brief);
     render_no_gos(&mut out, view);
+    render_invariants(&mut out, view);
     render_warnings(&mut out, view);
 
     Ok(out)
@@ -152,6 +153,31 @@ fn render_no_gos(out: &mut String, view: &RoadmapView) {
                 ),
             );
         }
+    }
+    out.push('\n');
+}
+
+/// Render the invariants section: one row per retained invariant, naming its
+/// id, its `enforced_by` reference, and its class — never the statement prose.
+///
+/// Unlike the other sections, an absent or empty table renders no section at
+/// all: invariants are admitted by human edit, and a repository that has
+/// admitted none must not look like it forgot to render one.
+fn render_invariants(out: &mut String, view: &RoadmapView) {
+    if view.invariants.is_empty() {
+        return;
+    }
+    push_heading(out, "## ", "Invariants");
+    for invariant in &view.invariants {
+        push_text(
+            out,
+            &format!(
+                "- {} — {} (class: {})",
+                oneline(&invariant.id),
+                oneline(&invariant.enforced_by),
+                enforcement_class(&invariant.enforcement_class),
+            ),
+        );
     }
     out.push('\n');
 }
@@ -320,6 +346,15 @@ fn horizon(horizon: &Horizon) -> &'static str {
     }
 }
 
+/// The declared enforcement class, verbatim.
+fn enforcement_class(class: &crate::roadmap::file::EnforcementClass) -> &'static str {
+    match class {
+        crate::roadmap::file::EnforcementClass::ByConstruction => "by_construction",
+        crate::roadmap::file::EnforcementClass::ByPolicy => "by_policy",
+        crate::roadmap::file::EnforcementClass::HumanReview => "human_review",
+    }
+}
+
 fn enforcement(tier: &Enforcement) -> &'static str {
     match tier {
         Enforcement::Automated => "automated",
@@ -346,5 +381,6 @@ fn warning_code(kind: &RoadmapWarningKind) -> &'static str {
         RoadmapWarningKind::NoGoViolationCandidate => "no_go_violation_candidate",
         RoadmapWarningKind::IdentityReviewOverdue => "identity_review_overdue",
         RoadmapWarningKind::RoadmapReviewOverdue => "roadmap_review_overdue",
+        RoadmapWarningKind::InvariantEnforcerMissing => "invariant_enforcer_missing",
     }
 }

@@ -295,6 +295,26 @@
         }
       ]
     },
+    "EnforcementClass": {
+      "description": "How an invariant is kept true.",
+      "oneOf": [
+        {
+          "description": "The construction of the code makes the violation impossible.",
+          "type": "string",
+          "const": "by_construction"
+        },
+        {
+          "description": "A policy or check, not the type system, holds the line.",
+          "type": "string",
+          "const": "by_policy"
+        },
+        {
+          "description": "A named human review is the enforcement.",
+          "type": "string",
+          "const": "human_review"
+        }
+      ]
+    },
     "Health": {
       "description": "Layered health verdict plus its evidence.",
       "type": "object",
@@ -428,6 +448,29 @@
         "path",
         "last_reviewed",
         "staleness"
+      ]
+    },
+    "InvariantView": {
+      "description": "One invariant as the lens renders it.\n\nThe lens carries the invariant's identity and enforcement, never the\nstatement prose: admission and revocation are human edits of the file, and\na cold reader needs the id, the enforcer reference, and the class.",
+      "type": "object",
+      "properties": {
+        "enforced_by": {
+          "description": "Scenario, spec, or test reference that enforces the invariant.",
+          "type": "string"
+        },
+        "enforcement_class": {
+          "description": "Declared enforcement class.",
+          "$ref": "#/$defs/EnforcementClass"
+        },
+        "id": {
+          "description": "Slug identifier, unique among invariants.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "enforced_by",
+        "enforcement_class"
       ]
     },
     "NoGoView": {
@@ -569,6 +612,13 @@
           "description": "What the project ought to be, and how stale that review is.",
           "$ref": "#/$defs/IdentityView"
         },
+        "invariants": {
+          "description": "Bounded, deterministically ordered invariants.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InvariantView"
+          }
+        },
         "no_gos": {
           "description": "Bounded, deterministically ordered no-gos.",
           "type": "array",
@@ -596,6 +646,7 @@
         "identity",
         "bets",
         "no_gos",
+        "invariants",
         "review_due",
         "warnings",
         "truncation"
@@ -671,6 +722,11 @@
           "description": "An active bet's `review_or_kill` date has passed.",
           "type": "string",
           "const": "roadmap_review_overdue"
+        },
+        {
+          "description": "An invariant's `enforced_by` reference resolves to nothing.",
+          "type": "string",
+          "const": "invariant_enforcer_missing"
         }
       ]
     },

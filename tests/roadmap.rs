@@ -27,15 +27,15 @@ use fixtures::{
     AS_OF, BET_ID, BeadRow, BetSpec, CLOSED_EPIC_ID, CURATION, EPIC_ID, EXPIRED_ID, FOCUS_ID,
     IDLE_EPIC_ID, NO_GO_ID, PARKED_ID, TempRepo, array_ids, assert_section, brief_data,
     brief_envelope, empty_roadmap, error_code, expired_park_fixture, fixture_with_identity,
-    fixture_with_roadmap, full_fixture, headings, identity, load_text, no_go, object_keys,
-    review_no_go, review_passed_roadmap, roadmap_data, roadmap_envelope, roadmap_file,
+    fixture_with_roadmap, full_fixture, headings, identity, invariants_fixture, load_text, no_go,
+    object_keys, review_no_go, review_passed_roadmap, roadmap_data, roadmap_envelope, roadmap_file,
     roadmap_narrative, section, seed_epic_states, seed_full, seven_bets_roadmap, stdout,
     terminal_bets_roadmap, view, warning_codes, warning_text, warnings_roadmap,
 };
 use podras::model::{
     BetStatus, Enforcement, Horizon, RoadmapWarningKind, SCHEMA_VERSION, Staleness,
 };
-use podras::roadmap::file::load;
+use podras::roadmap::file::{EnforcementClass, load, validate};
 use serde_json::{Value, json};
 
 /// The exact headings the lens renders, in order.
@@ -333,6 +333,192 @@ fn roadmap_file_shape() {
     let view = view(&empty);
     assert!(view.bets.is_empty() && view.no_gos.is_empty());
     assert_eq!(view.identity.path, "README.md#why");
+}
+
+#[test]
+fn invariant_file_shape() {
+    // One invariant parses with every field intact, and the write-back
+    // reparses equal — the closed entry shape from the delta spec.
+    let document = fixtures::roadmap_file_with_invariants(
+        &identity(None),
+        &[],
+        &[no_go(
+            "no-tracker-writes",
+            "podras never mutates the tracker; harvest proposes only",
+            "all verbs",
+            "automated",
+            "never — requires a new design decision",
+            &[],
+        )],
+        &[fixtures::invariant(
+            "adjudication-is-closed",
+            "every adjudication applies exactly one spec verdict",
+            "claims-adjudication/adopt-applies",
+            "by_construction",
+            "a new design decision record",
+        )],
+    );
+    let file = load_text(&document)
+        .expect("invariant document loads")
+        .expect("document is present");
+    assert_eq!(file.invariants.len(), 1, "{file:?}");
+    let entry = &file.invariants[0];
+    assert_eq!(entry.id, "adjudication-is-closed");
+    assert_eq!(
+        entry.statement,
+        "every adjudication applies exactly one spec verdict"
+    );
+    assert_eq!(entry.enforced_by, "claims-adjudication/adopt-applies");
+    assert_eq!(entry.enforcement_class, EnforcementClass::ByConstruction);
+    assert_eq!(entry.revoke_by, "a new design decision record");
+    assert!(validate(&file).is_ok(), "{:?}", validate(&file));
+
+    let written = toml::to_string_pretty(&file).expect("roadmap file serializes");
+    let reparsed = load_text(&written)
+        .expect("written document loads")
+        .expect("document is present");
+    assert_eq!(file, reparsed, "the write-back round-trips every field");
+    let no_gos_at = written.find("[[no_gos]]").expect("no_gos table is written");
+    let invariants_at = written
+        .find("[[invariants]]")
+        .expect("invariants table is written");
+    assert!(
+        no_gos_at < invariants_at,
+        "`[[invariants]]` follows `[[no_gos]]` in the canonical write: {written}"
+    );
+}
+
+#[test]
+fn invariant_absence_round_trips_byte_identical() {
+    // The additive guarantee: every existing fixture document has no
+    // `[[invariants]]` table, so the canonical write must emit nothing for
+    // the empty table and stay byte-identical across a re-save.
+    let documents = [
+        empty_roadmap().to_string(),
+        roadmap_file(
+            &identity(Some("2027-05-18")),
+            &[],
+            &[no_go(
+                "no-tracker-writes",
+                "podras never mutates the tracker; harvest proposes only",
+                "all verbs",
+                "automated",
+                "never — requires a new design decision",
+                &["auto-close", "auto-promote"],
+            )],
+        ),
+        seven_bets_roadmap().to_string(),
+        warnings_roadmap().to_string(),
+        terminal_bets_roadmap().to_string(),
+        review_passed_roadmap().to_string(),
+    ];
+    for document in &documents {
+        assert!(
+            !document.contains("[[invariants]]"),
+            "fixture must not pre-declare invariants: {document}"
+        );
+        let file = load_text(document)
+            .unwrap_or_else(|error| panic!("fixture parses: {error}: {document}"))
+            .expect("fixture is present");
+        let written = toml::to_string_pretty(&file).expect("roadmap file serializes");
+        assert!(
+            !written.contains("invariants"),
+            "an empty invariants table writes nothing: {written}"
+        );
+        let resaved = load_text(&written)
+            .expect("written document loads")
+            .expect("document is present");
+        assert_eq!(file, resaved, "the fixture round-trips");
+        let resaved_bytes = toml::to_string_pretty(&resaved).expect("roadmap file serializes");
+        assert_eq!(
+            written, resaved_bytes,
+            "a save of a save is byte-identical: {document}"
+        );
+    }
+}
+
+#[test]
+fn invalid_invariants_aggregate_into_one_roadmap_invalid() {
+    // One file, four violations, one aggregated message that names each with
+    // the `invariants[i]` prefix the other tables use.
+    let document = fixtures::roadmap_file_with_invariants(
+        &identity(None),
+        &[],
+        &[],
+        &[
+            fixtures::invariant("Bad Id", "s", "enforcer", "by_policy", "bar"),
+            fixtures::invariant("bad-id", "s", "", "by_policy", ""),
+            fixtures::invariant("bad-id", "s", "enforcer", "by_policy", "bar"),
+        ],
+    );
+    let error = load_text(&document).expect_err("violations are a domain error");
+    assert_eq!(
+        error_code(&error),
+        Some("roadmap_invalid"),
+        "semantic violations aggregate, never a parse error: {error:?}"
+    );
+    let podras::Error::Domain { message, .. } = &error else {
+        panic!("expected a domain error, got {error:?}")
+    };
+    assert!(
+        message.contains("invariants[0]: id `Bad Id` is not a slug"),
+        "{message}"
+    );
+    assert!(
+        message.contains("invariants[1] (`bad-id`): enforced_by is empty"),
+        "{message}"
+    );
+    assert!(
+        message.contains("invariants[1] (`bad-id`): revoke_by is empty"),
+        "{message}"
+    );
+    assert!(
+        message.contains("invariants[2]: duplicate id `bad-id`"),
+        "{message}"
+    );
+    let count = message.split("; ").count();
+    assert!(
+        count >= 4,
+        "every violation is named in one pass: {message}"
+    );
+}
+
+#[test]
+fn unknown_invariant_members_and_keys_are_parse_errors() {
+    // An unknown enum member is a shape error, like every other enum: serde
+    // rejects it before any semantic rule runs.
+    let document = fixtures::roadmap_file_with_invariants(
+        &identity(None),
+        &[],
+        &[],
+        &[fixtures::invariant(
+            "bad-class",
+            "s",
+            "enforcer",
+            "automated",
+            "bar",
+        )],
+    );
+    let error = load_text(&document).expect_err("unknown member is a parse error");
+    assert_eq!(error_code(&error), Some("roadmap_parse_error"), "{error:?}");
+
+    let document = fixtures::roadmap_file_with_invariants(
+        &identity(None),
+        &[],
+        &[],
+        &[r#"
+[[invariants]]
+id = "extra-key"
+statement = "s"
+enforced_by = "enforcer"
+enforcement_class = "by_policy"
+revoke_by = "bar"
+bogus = "nope"
+"#
+        .to_string()],
+    );
+    let error = load_text(&document).expect_err("unknown key is a parse error");
+    assert_eq!(error_code(&error), Some("roadmap_parse_error"), "{error:?}");
 }
 
 #[test]
@@ -1235,6 +1421,252 @@ fn roadmap_envelope_additive_bounded() {
         warning_text(warning(&data, "roadmap_review_overdue", "bet-01")).contains("2026-10-10"),
         "each advisory names its own declared review date"
     );
+}
+
+#[test]
+fn invariants_render_statement_and_enforcer() {
+    // One invariant renders as id, enforced_by, and class — never the
+    // statement prose or the revoke bar, which stay human-edited prose.
+    let with = invariants_fixture(
+        &[fixtures::invariant(
+            "no-silent-truncation",
+            "Every bounded list accounts for its omissions",
+            "roadmap-v1/invariants_render_statement_and_enforcer",
+            "by_construction",
+            "a new design decision",
+        )],
+        &["roadmap-v1"],
+    );
+
+    let data = roadmap_data(&with);
+    let rendered = data["roadmap"]["invariants"]
+        .as_array()
+        .expect("invariants array");
+    assert_eq!(rendered.len(), 1, "one invariant renders: {data}");
+    assert_eq!(rendered[0]["id"], "no-silent-truncation");
+    assert_eq!(
+        rendered[0]["enforced_by"],
+        "roadmap-v1/invariants_render_statement_and_enforcer"
+    );
+    assert_eq!(rendered[0]["enforcement_class"], "by_construction");
+    assert_eq!(
+        object_keys(&rendered[0]),
+        vec![
+            "enforced_by".to_string(),
+            "enforcement_class".to_string(),
+            "id".to_string()
+        ],
+        "the lens renders the reference and the class, nothing else: {data}"
+    );
+    assert!(
+        !data["roadmap"].to_string().contains("Every bounded list"),
+        "the statement prose never reaches the envelope: {data}"
+    );
+    assert!(
+        !data["roadmap"]
+            .to_string()
+            .contains("a new design decision"),
+        "the revoke bar never reaches the envelope: {data}"
+    );
+    assert_eq!(
+        warning_codes(&data),
+        Vec::<String>::new(),
+        "a reference that resolves emits nothing: {data}"
+    );
+
+    // Narrative: the Invariants section sits between the boundaries and the
+    // warnings, and carries exactly the one rendered row.
+    let narrative = roadmap_narrative(&with);
+    let mut expected_headings = HEADINGS.to_vec();
+    expected_headings.insert(9, "Invariants");
+    assert_eq!(headings(&narrative), expected_headings);
+    assert_section(
+        &narrative,
+        "Invariants",
+        &[
+            "- no-silent-truncation — roadmap-v1/invariants_render_statement_and_enforcer (class: by_construction)",
+        ],
+    );
+    assert!(
+        !narrative.contains("Every bounded list accounts"),
+        "the statement prose never renders: {narrative}"
+    );
+
+    // A lens with no invariants renders no Invariants section at all, while
+    // the envelope still carries an explicit empty list.
+    let without = fixture_with_roadmap(&empty_roadmap());
+    let data = roadmap_data(&without);
+    assert_eq!(
+        data["roadmap"]["invariants"]
+            .as_array()
+            .expect("invariants array")
+            .len(),
+        0,
+        "an empty table is an explicit empty list: {data}"
+    );
+    let narrative = roadmap_narrative(&without);
+    assert!(
+        !narrative.contains("## Invariants"),
+        "an empty table renders no section: {narrative}"
+    );
+    assert_eq!(headings(&narrative), HEADINGS.to_vec());
+}
+
+#[test]
+fn roadmap_envelope_invariants_bounded() {
+    let invariants: Vec<String> = (1..=7)
+        .map(|index| {
+            fixtures::invariant(
+                &format!("inv-{index:02}"),
+                "Every bounded list accounts for its omissions",
+                &format!("missing-{index:02}/scenario"),
+                "by_policy",
+                "a new design decision",
+            )
+        })
+        .collect();
+    let repo = invariants_fixture(&invariants, &[]);
+
+    let data = roadmap_data(&repo);
+    assert_eq!(
+        array_ids(&data["roadmap"]["invariants"]),
+        vec!["inv-01", "inv-02", "inv-03", "inv-04", "inv-05"],
+        "invariants are retained in id order: {data}"
+    );
+    assert_eq!(data["roadmap"]["truncation"]["applied"], true);
+    assert_eq!(
+        data["roadmap"]["truncation"]["omitted_counts"]["invariants"],
+        2
+    );
+    assert_eq!(
+        object_keys(&data["roadmap"]["truncation"]["omitted_counts"]),
+        vec!["invariants".to_string()],
+        "the lens truncation counts the dropped invariants: {data}"
+    );
+
+    // The bound precedes the warnings: only the five retained invariants warn,
+    // and no advisory names an invariant the lens cannot show.
+    let warnings = data["roadmap"]["warnings"]
+        .as_array()
+        .expect("warnings array");
+    assert_eq!(
+        warnings.len(),
+        5,
+        "one advisory per retained invariant: {data}"
+    );
+    let subjects: Vec<&str> = warnings
+        .iter()
+        .map(|warning| warning["subject"].as_str().expect("warning subject"))
+        .collect();
+    assert_eq!(
+        subjects,
+        vec!["inv-01", "inv-02", "inv-03", "inv-04", "inv-05"]
+    );
+    for warning in warnings {
+        assert_eq!(warning["code"], "invariant_enforcer_missing");
+    }
+    assert!(
+        !data["roadmap"]["warnings"].to_string().contains("inv-06")
+            && !data["roadmap"]["warnings"].to_string().contains("inv-07"),
+        "no warning names an invariant dropped by the bound: {data}"
+    );
+
+    // The library view agrees with the wire shape.
+    let view = view(&repo);
+    assert_eq!(view.invariants.len(), 5);
+    assert!(view.truncation.applied);
+    assert_eq!(
+        view.truncation.omitted_counts.get("invariants").copied(),
+        Some(2)
+    );
+}
+
+#[test]
+fn stale_enforced_by_ref_is_flagged() {
+    let invariant = fixtures::invariant(
+        "claims-adopt",
+        "Adoption is provable from the change",
+        "claims-adjudication/adopt-applies",
+        "by_policy",
+        "a new design decision",
+    );
+
+    // A store without the referenced id flags the invariant, exactly once,
+    // naming the raw reference.
+    let stale = invariants_fixture(std::slice::from_ref(&invariant), &[]);
+    let envelope = roadmap_envelope(&stale);
+    assert_eq!(
+        envelope["ok"], true,
+        "the advisory never fails the verb: {envelope}"
+    );
+    let data = envelope["data"].clone();
+    assert_eq!(
+        warning_codes(&data),
+        vec!["invariant_enforcer_missing".to_string()],
+        "exactly one advisory for the one invariant: {data}"
+    );
+    let flagged = warning(&data, "invariant_enforcer_missing", "claims-adopt");
+    assert!(
+        warning_text(flagged).contains("`claims-adjudication/adopt-applies`"),
+        "the advisory names the unresolved reference: {flagged:?}"
+    );
+
+    // Advisory only: health is byte-identical to the same fixture without
+    // invariants, and both verbs still exit 0.
+    let plain = fixture_with_roadmap(&roadmap_file(&identity(Some("2027-05-18")), &[], &[]));
+    assert_eq!(
+        roadmap_data(&stale)["health"],
+        roadmap_data(&plain)["health"],
+        "the advisory never moves the health verdict"
+    );
+    stdout(&stale, &["roadmap", "--as-of", AS_OF]);
+    stdout(&stale, &["brief", "--as-of", AS_OF]);
+
+    // First-segment resolution: the change id before the `/` is known.
+    let by_change = invariants_fixture(std::slice::from_ref(&invariant), &["claims-adjudication"]);
+    assert!(
+        warning_codes(&roadmap_data(&by_change)).is_empty(),
+        "a reference whose first segment is a known change id resolves: {}",
+        roadmap_data(&by_change)
+    );
+
+    // Whole-reference resolution: a verbatim id is known too.
+    let whole = invariants_fixture(
+        std::slice::from_ref(&invariant),
+        &["claims-adjudication/adopt-applies"],
+    );
+    assert!(
+        warning_codes(&roadmap_data(&whole)).is_empty(),
+        "a reference matching an id verbatim resolves"
+    );
+
+    // One advisory per invariant, never one per file.
+    let two = invariants_fixture(
+        &[
+            invariant,
+            fixtures::invariant(
+                "graph-shape",
+                "The graph view is derived",
+                "other-store/derive",
+                "by_construction",
+                "a new design decision",
+            ),
+        ],
+        &[],
+    );
+    let data = roadmap_data(&two);
+    assert_eq!(
+        warning_codes(&data),
+        vec!["invariant_enforcer_missing".to_string(); 2],
+        "each unresolved invariant warns once: {data}"
+    );
+    let subjects: Vec<&str> = data["roadmap"]["warnings"]
+        .as_array()
+        .expect("warnings array")
+        .iter()
+        .map(|warning| warning["subject"].as_str().expect("warning subject"))
+        .collect();
+    assert_eq!(subjects, vec!["claims-adopt", "graph-shape"]);
 }
 
 #[test]

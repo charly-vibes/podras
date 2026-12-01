@@ -71,7 +71,8 @@ pub fn roadmap(
             code: "roadmap_missing",
             message: format!("no {ROADMAP_REL_PATH} for this repository"),
             suggestion: Some(
-                "create .podras/roadmap.toml with the [identity], [[bets]] and [[no_gos]] tables described in README.md#roadmap-state"
+                "create .podras/roadmap.toml with the [identity], [[bets]], [[no_gos]] and \
+                 [[invariants]] tables described in README.md#roadmap-state"
                     .into(),
             ),
         });
@@ -79,7 +80,7 @@ pub fn roadmap(
     let inputs = readers::collect(&read_context(repo, as_of))?;
     let evaluation = inputs.as_of.unwrap_or(inputs.now);
     let records = crate::readers::beads::read_records(repo);
-    let view = crate::roadmap::assemble(&file, &records, evaluation);
+    let view = crate::roadmap::assemble(&file, &records, &openspec_ids(&inputs), evaluation);
     let brief = crate::roadmap::attach(crate::brief::assemble(&inputs), Some(view));
 
     let target = out_dir.unwrap_or(repo);
@@ -122,8 +123,24 @@ fn assemble_with_roadmap(repo: &Path, inputs: &crate::brief::BriefInputs) -> Bri
     };
     let evaluation = inputs.as_of.unwrap_or(inputs.now);
     let records = crate::readers::beads::read_records(repo);
-    let view = crate::roadmap::assemble(&file, &records, evaluation);
+    let view = crate::roadmap::assemble(&file, &records, &openspec_ids(inputs), evaluation);
     crate::roadmap::attach(crate::brief::assemble(inputs), Some(view))
+}
+
+/// The spec and change ids the openspec reading observed, in id order.
+///
+/// Invariant `enforced_by` references resolve against these directory ids. An
+/// absent or unreadable store contributes none, which is what makes every
+/// reference unresolved — and warned about — in a repository with no openspec
+/// store.
+fn openspec_ids(inputs: &crate::brief::BriefInputs) -> Vec<String> {
+    let mut ids: Vec<String> = inputs
+        .specs
+        .iter()
+        .flat_map(|specs| specs.changes.iter().map(|item| item.id.clone()))
+        .collect();
+    ids.sort();
+    ids
 }
 
 /// Describe a roadmap load failure as one curation warning.

@@ -26,6 +26,7 @@ fn candidate_lens() -> podras::model::RoadmapView {
         },
         bets: Vec::new(),
         no_gos: Vec::new(),
+        invariants: Vec::new(),
         review_due: ReviewDue {
             identity: Some(chrono::NaiveDate::from_ymd_opt(2027, 5, 18).expect("fixture date")),
             roadmap: None,

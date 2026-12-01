@@ -1,8 +1,8 @@
 //! Purpose: model `.podras/roadmap.toml` and validate its hand-edited entries.
 //!
 //! Responsibilities:
-//! - declare the three tables (`[identity]`, `[[bets]]`, `[[no_gos]]`) as
-//!   closed serde structs;
+//! - declare the four tables (`[identity]`, `[[bets]]`, `[[no_gos]]`,
+//!   `[[invariants]]`) as closed serde structs;
 //! - load the file, treating absence as legal and malformed content as a
 //!   domain error;
 //! - aggregate every semantic violation into one message instead of failing on
@@ -17,6 +17,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::curation::parse_human_date;
@@ -46,6 +47,10 @@ pub struct RoadmapFile {
     /// Binding boundaries.
     #[serde(default)]
     pub no_gos: Vec<NoGoEntry>,
+    /// Always-true properties with named enforcers; absent tables stay
+    /// absent, so a file without invariants round-trips byte-identical.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invariants: Vec<InvariantEntry>,
 }
 
 /// The `[identity]` table.
@@ -119,6 +124,34 @@ pub struct NoGoEntry {
     pub match_terms: Vec<String>,
 }
 
+/// How an invariant is kept true.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum EnforcementClass {
+    /// The construction of the code makes the violation impossible.
+    ByConstruction,
+    /// A policy or check, not the type system, holds the line.
+    ByPolicy,
+    /// A named human review is the enforcement.
+    HumanReview,
+}
+
+/// One `[[invariants]]` entry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct InvariantEntry {
+    /// Slug identifier, unique among invariants.
+    pub id: String,
+    /// The always-true property, verbatim.
+    pub statement: String,
+    /// Scenario, spec, or test reference that enforces the invariant.
+    pub enforced_by: String,
+    /// Declared enforcement class.
+    pub enforcement_class: EnforcementClass,
+    /// The human bar for revoking the invariant.
+    pub revoke_by: String,
+}
+
 /// Load the roadmap file, returning `None` when the project has none.
 ///
 /// Absence is legal and is not this layer's error. A malformed file is
@@ -166,8 +199,9 @@ pub fn load(repo: &Path) -> Result<Option<RoadmapFile>> {
 /// Serialize and write the roadmap file atomically, canonically.
 ///
 /// The canonical shape is `[identity]`, then `[[bets]]` in existing order
-/// (an appended bet last), then `[[no_gos]]`, with every field in decision-17
-/// declaration order and absent `Option` fields omitted, so
+/// (an appended bet last), then `[[no_gos]]`, then `[[invariants]]`, with
+/// every field in decision-17 declaration order and absent `Option` fields
+/// omitted, so
 /// `load(save(x)) == x` semantically and two identical verb runs write
 /// identical bytes. The write goes through a sibling temporary file and a
 /// rename, exactly like `curation::save`, so a failed verb never leaves a
@@ -192,8 +226,9 @@ pub fn save(repo: &Path, file: &RoadmapFile) -> Result<()> {
 
 /// Check every semantic rule, returning one message per violation.
 ///
-/// The messages are aggregated by [`validate`] so a human sees every problem at
-/// once; the order is identity, bets in file order, then no-gos in file order.
+/// The messages are aggregated by [`validate`] so a human sees every problem
+/// at once; the order is identity, bets in file order, then no-gos, then
+/// invariants, each in file order.
 pub fn violations(file: &RoadmapFile) -> Vec<String> {
     let mut violations = Vec::new();
     identity_violations(&file.identity, &mut violations);
@@ -204,6 +239,10 @@ pub fn violations(file: &RoadmapFile) -> Vec<String> {
     let mut no_go_ids = BTreeSet::new();
     for (index, no_go) in file.no_gos.iter().enumerate() {
         no_go_violations(no_go, index, &mut no_go_ids, &mut violations);
+    }
+    let mut invariant_ids = BTreeSet::new();
+    for (index, invariant) in file.invariants.iter().enumerate() {
+        invariant_violations(invariant, index, &mut invariant_ids, &mut violations);
     }
     violations
 }
@@ -260,6 +299,27 @@ fn identity_violations(identity: &IdentityEntry, violations: &mut Vec<String>) {
     }
 }
 
+/// The slug and duplicate-id checks shared by bets, no-gos, and invariants.
+///
+/// Every table owns one id namespace, so each call passes its own `seen` set;
+/// `table` is the TOML array name, used verbatim in the messages.
+fn id_violations<'a>(
+    table: &str,
+    index: usize,
+    id: &'a str,
+    seen: &mut BTreeSet<&'a str>,
+    violations: &mut Vec<String>,
+) {
+    if !is_slug(id) {
+        violations.push(format!(
+            "{table}[{index}]: id `{id}` is not a slug matching ^[a-z0-9][a-z0-9-]*$"
+        ));
+    }
+    if !seen.insert(id) {
+        violations.push(format!("{table}[{index}]: duplicate id `{id}`"));
+    }
+}
+
 fn bet_violations<'a>(
     bet: &'a BetEntry,
     index: usize,
@@ -268,15 +328,7 @@ fn bet_violations<'a>(
 ) {
     let at = |what: String| format!("bets[{index}] (`{}`): {what}", bet.id);
 
-    if !is_slug(&bet.id) {
-        violations.push(format!(
-            "bets[{index}]: id `{}` is not a slug matching ^[a-z0-9][a-z0-9-]*$",
-            bet.id
-        ));
-    }
-    if !seen.insert(bet.id.as_str()) {
-        violations.push(format!("bets[{index}]: duplicate id `{}`", bet.id));
-    }
+    id_violations("bets", index, &bet.id, seen, violations);
 
     let title_chars = bet.title.chars().count();
     if !(1..=TITLE_MAX_CHARS).contains(&title_chars) {
@@ -361,15 +413,8 @@ fn no_go_violations<'a>(
 ) {
     let at = |what: String| format!("no_gos[{index}] (`{}`): {what}", no_go.id);
 
-    if !is_slug(&no_go.id) {
-        violations.push(format!(
-            "no_gos[{index}]: id `{}` is not a slug matching ^[a-z0-9][a-z0-9-]*$",
-            no_go.id
-        ));
-    }
-    if !seen.insert(no_go.id.as_str()) {
-        violations.push(format!("no_gos[{index}]: duplicate id `{}`", no_go.id));
-    }
+    id_violations("no_gos", index, &no_go.id, seen, violations);
+
     if no_go.reason.trim().is_empty() {
         violations.push(at("reason is empty".to_string()));
     }
@@ -383,6 +428,27 @@ fn no_go_violations<'a>(
         if term.trim().is_empty() {
             violations.push(at(format!("match_terms[{term_index}] is empty")));
         }
+    }
+}
+
+fn invariant_violations<'a>(
+    invariant: &'a InvariantEntry,
+    index: usize,
+    seen: &mut BTreeSet<&'a str>,
+    violations: &mut Vec<String>,
+) {
+    let at = |what: String| format!("invariants[{index}] (`{}`): {what}", invariant.id);
+
+    id_violations("invariants", index, &invariant.id, seen, violations);
+
+    if invariant.statement.trim().is_empty() {
+        violations.push(at("statement is empty".to_string()));
+    }
+    if invariant.enforced_by.trim().is_empty() {
+        violations.push(at("enforced_by is empty".to_string()));
+    }
+    if invariant.revoke_by.trim().is_empty() {
+        violations.push(at("revoke_by is empty".to_string()));
     }
 }
 

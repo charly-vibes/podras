@@ -354,6 +354,8 @@ pub struct Warning {
 pub const ROADMAP_BETS_BOUND: usize = 5;
 /// Render bound for the roadmap's no-go list.
 pub const ROADMAP_NO_GOS_BOUND: usize = 5;
+/// Render bound for the roadmap's invariant list.
+pub const ROADMAP_INVARIANTS_BOUND: usize = 5;
 
 /// Time horizon a bet is committed to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -464,6 +466,21 @@ pub struct NoGoView {
     pub match_terms: Vec<String>,
 }
 
+/// One invariant as the lens renders it.
+///
+/// The lens carries the invariant's identity and enforcement, never the
+/// statement prose: admission and revocation are human edits of the file, and
+/// a cold reader needs the id, the enforcer reference, and the class.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct InvariantView {
+    /// Slug identifier, unique among invariants.
+    pub id: String,
+    /// Scenario, spec, or test reference that enforces the invariant.
+    pub enforced_by: String,
+    /// Declared enforcement class.
+    pub enforcement_class: crate::roadmap::file::EnforcementClass,
+}
+
 /// Earliest outstanding review per source; never a computed deadline.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ReviewDue {
@@ -499,6 +516,8 @@ pub enum RoadmapWarningKind {
     IdentityReviewOverdue,
     /// An active bet's `review_or_kill` date has passed.
     RoadmapReviewOverdue,
+    /// An invariant's `enforced_by` reference resolves to nothing.
+    InvariantEnforcerMissing,
 }
 
 /// One roadmap warning with its subject and evidence.
@@ -521,6 +540,8 @@ pub struct RoadmapView {
     pub bets: Vec<BetView>,
     /// Bounded, deterministically ordered no-gos.
     pub no_gos: Vec<NoGoView>,
+    /// Bounded, deterministically ordered invariants.
+    pub invariants: Vec<InvariantView>,
     /// Earliest outstanding review per source.
     pub review_due: ReviewDue,
     /// Advisory warnings over the retained bets and no-gos; never truncated,

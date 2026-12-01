@@ -122,7 +122,11 @@ pub(crate) fn view(repo: &TempRepo) -> RoadmapView {
     let evaluation = date(AS_OF);
     let file = load_required(repo.root());
     let records = read_records(repo.root());
-    assemble(&file, &records, evaluation)
+    let spec_ids: Vec<String> = brief_inputs(repo)
+        .specs
+        .map(|specs| specs.changes.iter().map(|item| item.id.clone()).collect())
+        .unwrap_or_default();
+    assemble(&file, &records, &spec_ids, evaluation)
 }
 
 /// Load the roadmap file that a fixture must have written.
@@ -416,6 +420,41 @@ pub(crate) fn roadmap_file(identity: &str, bets: &[String], no_gos: &[String]) -
     format!("{identity}{}{}", bets.join(""), no_gos.join(""))
 }
 
+/// Render one `[[invariants]]` table.
+pub(crate) fn invariant(
+    id: &str,
+    statement: &str,
+    enforced_by: &str,
+    enforcement_class: &str,
+    revoke_by: &str,
+) -> String {
+    format!(
+        r#"
+[[invariants]]
+id = "{id}"
+statement = "{statement}"
+enforced_by = "{enforced_by}"
+enforcement_class = "{enforcement_class}"
+revoke_by = "{revoke_by}"
+"#
+    )
+}
+
+/// Join an identity, bets, no-gos, and invariants into one document.
+pub(crate) fn roadmap_file_with_invariants(
+    identity: &str,
+    bets: &[String],
+    no_gos: &[String],
+    invariants: &[String],
+) -> String {
+    format!(
+        "{identity}{}{}{}",
+        bets.join(""),
+        no_gos.join(""),
+        invariants.concat()
+    )
+}
+
 /// Curation selecting a focus, parking an item, and leaving health unknown.
 pub(crate) const CURATION: &str = r#"purpose_lite = "podras: project status for a cold return"
 max_focus = 1
@@ -497,6 +536,27 @@ pub(crate) fn seven_bets_roadmap() -> String {
         })
         .collect();
     roadmap_file(&identity(Some("2027-05-18")), &rendered, &no_gos)
+}
+
+/// A committed repository carrying the given invariants.
+///
+/// `spec_ids` seeds openspec change directories, so a fixture can make an
+/// `enforced_by` reference resolvable; the default store has none.
+pub(crate) fn invariants_fixture(invariants: &[String], spec_ids: &[&str]) -> TempRepo {
+    let repo = TempRepo::new();
+    seed_full(&repo);
+    repo.curation(CURATION);
+    for id in spec_ids {
+        repo.spec_change(id, "# pinned change\n");
+    }
+    repo.roadmap(&roadmap_file_with_invariants(
+        &identity(Some("2027-05-18")),
+        &[],
+        &[],
+        invariants,
+    ));
+    repo.commit("roadmap: invariants fixture");
+    repo
 }
 
 /// Four bets that fire eight of the nine advisory codes between them.

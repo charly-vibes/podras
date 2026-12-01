@@ -8,12 +8,13 @@
 //!
 //! Rationale: the roadmap is a separate lens (decision 16), never mixed into
 //! focus/parked. `assemble` is a pure function of the validated file, the bead
-//! records, and the pinned evaluation date — no clock, no filesystem, no
-//! environment — because identical inputs under `--as-of` must produce
-//! identical output. Bounds apply after sorting; `review_due` and the warnings
-//! are computed over the retained lists, so a warning never names a bet the
-//! lens does not show. `roadmap.truncation` covers bets and no-gos only: parked
-//! omissions stay in the brief's own `truncation`.
+//! records, the openspec ids, and the pinned evaluation date — no clock, no
+//! filesystem, no environment — because identical inputs under `--as-of` must
+//! produce identical output. Bounds apply after sorting; `review_due` and the
+//! warnings are computed after them, over the retained lists, so a warning
+//! never names an entry the lens does not show. `roadmap.truncation` covers
+//! bets, no-gos, and invariants: parked omissions stay in the brief's own
+//! `truncation`.
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -22,15 +23,15 @@ use chrono::NaiveDate;
 
 use crate::curation::parse_human_date;
 use crate::model::{
-    BetStatus, BetView, Brief, NoGoView, ROADMAP_BETS_BOUND, ROADMAP_NO_GOS_BOUND, RoadmapView,
-    Truncation,
+    BetStatus, BetView, Brief, InvariantView, NoGoView, ROADMAP_BETS_BOUND,
+    ROADMAP_INVARIANTS_BOUND, ROADMAP_NO_GOS_BOUND, RoadmapView, Truncation,
 };
 use crate::readers::beads::IssueRecord;
 
 pub mod file;
 mod warnings;
 
-use file::{BetEntry, NoGoEntry};
+use file::{BetEntry, InvariantEntry, NoGoEntry};
 
 pub use file::{ROADMAP_REL_PATH, RoadmapFile, load};
 
@@ -45,12 +46,14 @@ pub(crate) use warnings::{circuit_breaker_overrun, epic_idle_days, epic_record};
 /// total and deterministic rather than panicking or dropping a row.
 ///
 /// Identity staleness is decided by the file alone (decision 21), so no brief
-/// input participates: the lens is a pure function of the file, the tracker
-/// records, and the date. Sorting happens before the bounds, and `review_due`
-/// plus the warnings are computed after them, over the retained lists only.
+/// input participates beyond the openspec ids: the lens is a pure function of
+/// the file, the tracker records, the observed spec and change ids, and the
+/// date. Sorting happens before the bounds, and `review_due` plus the warnings
+/// are computed after them, over the retained lists only.
 pub fn assemble(
     file: &RoadmapFile,
     records: &[IssueRecord],
+    spec_ids: &[String],
     evaluation_date: NaiveDate,
 ) -> RoadmapView {
     let identity = warnings::identity(file, evaluation_date);
@@ -60,18 +63,29 @@ pub fn assemble(
         .map(|entry| bet_view(entry, evaluation_date))
         .collect();
     let mut no_gos: Vec<NoGoView> = file.no_gos.iter().map(no_go_view).collect();
+    let mut invariants: Vec<InvariantView> = file.invariants.iter().map(invariant_view).collect();
 
     bets.sort_by(compare_bets);
     no_gos.sort_by(|left, right| left.id.cmp(&right.id));
+    invariants.sort_by(|left, right| left.id.cmp(&right.id));
 
-    let truncation = truncate(&mut bets, &mut no_gos);
+    let truncation = truncate(&mut bets, &mut no_gos, &mut invariants);
     let review_due = warnings::review_due(&identity, &bets);
-    let warnings = warnings::collect(&identity, &bets, &no_gos, records, evaluation_date);
+    let warnings = warnings::collect(
+        &identity,
+        &bets,
+        &no_gos,
+        &invariants,
+        records,
+        spec_ids,
+        evaluation_date,
+    );
 
     RoadmapView {
         identity,
         bets,
         no_gos,
+        invariants,
         review_due,
         warnings,
         truncation,
@@ -123,6 +137,18 @@ fn no_go_view(entry: &NoGoEntry) -> NoGoView {
     }
 }
 
+/// Build the rendered view of one validated invariant entry.
+///
+/// The statement and `revoke_by` stay in the file: the lens renders the
+/// invariant's identity and enforcement, never rewritten prose.
+fn invariant_view(entry: &InvariantEntry) -> InvariantView {
+    InvariantView {
+        id: entry.id.clone(),
+        enforced_by: entry.enforced_by.clone(),
+        enforcement_class: entry.enforcement_class,
+    }
+}
+
 /// Render order: status rank, then admission date, then id.
 fn compare_bets(left: &BetView, right: &BetView) -> Ordering {
     status_rank(left.status)
@@ -143,8 +169,12 @@ fn status_rank(status: BetStatus) -> u8 {
     }
 }
 
-/// Apply both render bounds after sorting and record what was dropped.
-fn truncate(bets: &mut Vec<BetView>, no_gos: &mut Vec<NoGoView>) -> Truncation {
+/// Apply all three render bounds after sorting and record what was dropped.
+fn truncate(
+    bets: &mut Vec<BetView>,
+    no_gos: &mut Vec<NoGoView>,
+    invariants: &mut Vec<InvariantView>,
+) -> Truncation {
     let mut omitted_counts = BTreeMap::new();
     let omitted_bets = bound(bets, ROADMAP_BETS_BOUND);
     if omitted_bets > 0 {
@@ -153,6 +183,10 @@ fn truncate(bets: &mut Vec<BetView>, no_gos: &mut Vec<NoGoView>) -> Truncation {
     let omitted_no_gos = bound(no_gos, ROADMAP_NO_GOS_BOUND);
     if omitted_no_gos > 0 {
         omitted_counts.insert("no_gos".to_string(), omitted_no_gos);
+    }
+    let omitted_invariants = bound(invariants, ROADMAP_INVARIANTS_BOUND);
+    if omitted_invariants > 0 {
+        omitted_counts.insert("invariants".to_string(), omitted_invariants);
     }
     Truncation {
         applied: !omitted_counts.is_empty(),
@@ -174,10 +208,12 @@ pub(crate) mod test_support {
     use chrono::{DateTime, NaiveDate, Utc};
 
     use crate::model::{
-        BetStatus, BetView, Enforcement, Horizon, IdentityView, NoGoView, Staleness,
+        BetStatus, BetView, Enforcement, Horizon, IdentityView, InvariantView, NoGoView, Staleness,
     };
     use crate::readers::beads::IssueRecord;
-    use crate::roadmap::file::{BetEntry, IdentityEntry, NoGoEntry, RoadmapFile};
+    use crate::roadmap::file::{
+        BetEntry, EnforcementClass, IdentityEntry, InvariantEntry, NoGoEntry, RoadmapFile,
+    };
 
     /// Pinned evaluation date used by every roadmap unit test.
     pub(crate) fn today() -> NaiveDate {
@@ -261,6 +297,27 @@ pub(crate) mod test_support {
             identity,
             bets,
             no_gos,
+            invariants: Vec::new(),
+        }
+    }
+
+    /// One invariant entry whose reference names the given enforcer.
+    pub(crate) fn invariant_entry(id: &str, enforced_by: &str) -> InvariantEntry {
+        InvariantEntry {
+            id: id.to_string(),
+            statement: "The tracker is never mutated".to_string(),
+            enforced_by: enforced_by.to_string(),
+            enforcement_class: EnforcementClass::ByConstruction,
+            revoke_by: "a new design decision".to_string(),
+        }
+    }
+
+    /// The rendered view of [`invariant_entry`].
+    pub(crate) fn invariant_view(id: &str, enforced_by: &str) -> InvariantView {
+        InvariantView {
+            id: id.to_string(),
+            enforced_by: enforced_by.to_string(),
+            enforcement_class: EnforcementClass::ByConstruction,
         }
     }
 
@@ -331,7 +388,8 @@ mod tests {
     use chrono::Duration;
 
     use super::test_support::{
-        bet, brief_inputs, entry, identity_entry, no_go, no_go_entry, roadmap_file, today,
+        bet, brief_inputs, entry, identity_entry, invariant_entry, no_go, no_go_entry,
+        roadmap_file, today,
     };
     use super::*;
     use crate::model::Horizon;
@@ -365,7 +423,7 @@ mod tests {
         for bet in &bets {
             file.bets.push(entry(bet));
         }
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         assert_eq!(view.bets.len(), 5);
         assert!(
             view.bets.iter().all(|bet| bet.status != BetStatus::Killed),
@@ -389,7 +447,7 @@ mod tests {
             file.bets.push(entry(&bet));
         }
 
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         let ids: Vec<&str> = view.bets.iter().map(|bet| bet.id.as_str()).collect();
         assert_eq!(ids, vec!["z-oldest", "a-middle", "b-middle", "a-newest"]);
     }
@@ -412,7 +470,7 @@ mod tests {
             )));
         }
 
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         assert_eq!(view.bets.len(), 5);
         assert_eq!(view.no_gos.len(), 5);
         assert!(
@@ -440,10 +498,41 @@ mod tests {
     }
 
     #[test]
+    fn invariants_bound_by_id_and_record_omissions() {
+        let mut file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
+        for index in 0..7 {
+            file.invariants
+                .push(invariant_entry(&format!("inv-{index}"), "specs/missing"));
+        }
+        let view = assemble(&file, &[], &[], today());
+        assert_eq!(view.invariants.len(), 5);
+        assert_eq!(
+            view.invariants
+                .iter()
+                .map(|invariant| invariant.id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["inv-0", "inv-1", "inv-2", "inv-3", "inv-4"],
+            "invariants are retained in id order"
+        );
+        assert!(view.truncation.applied);
+        assert_eq!(
+            view.truncation.omitted_counts.get("invariants"),
+            Some(&2_u32)
+        );
+        assert!(
+            view.warnings
+                .iter()
+                .all(|warning| warning.subject != "inv-5" && warning.subject != "inv-6"),
+            "a truncated invariant emits no warning: {:?}",
+            view.warnings
+        );
+    }
+
+    #[test]
     fn bounds_leave_short_lists_untouched() {
         let mut file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
         file.bets.push(entry(&bet("only", BetStatus::Shaping)));
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         assert_eq!(view.bets.len(), 1);
         assert!(!view.truncation.applied);
         assert!(view.truncation.omitted_counts.is_empty());
@@ -452,7 +541,7 @@ mod tests {
     #[test]
     fn empty_file_is_a_present_lens() {
         let file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         assert!(view.bets.is_empty());
         assert!(view.no_gos.is_empty());
         assert!(view.warnings.is_empty());
@@ -475,7 +564,7 @@ mod tests {
         file.no_gos
             .push(no_go_entry(&no_go("no-tracker-writes", vec!["auto-close"])));
 
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         let rendered = &view.bets[0];
         assert_eq!(rendered.id, "brief-v2");
         assert_eq!(rendered.horizon, Horizon::Next);
@@ -500,7 +589,7 @@ mod tests {
             // Committed without an epic: every retained one warns.
             file.bets.push(entry(&committed));
         }
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         let mut retained: Vec<&str> = view.bets.iter().map(|bet| bet.id.as_str()).collect();
         assert_eq!(retained.len(), 5, "the bound keeps five bets");
         retained.sort_unstable();
@@ -537,7 +626,7 @@ mod tests {
             }
             file.bets.push(entry(&building));
         }
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         assert_eq!(view.bets.len(), 5);
         assert_eq!(
             view.review_due.roadmap,
@@ -553,13 +642,13 @@ mod tests {
         building.admitted_at = today() - Duration::days(50);
         file.bets.push(entry(&building));
 
-        let first = assemble(&file, &[], today());
-        let second = assemble(&file, &[], today());
+        let first = assemble(&file, &[], &[], today());
+        let second = assemble(&file, &[], &[], today());
         assert_eq!(first, second);
 
         // The evaluation date is the only clock: a later date changes the
         // advisories without touching the file.
-        let later = assemble(&file, &[], today() + Duration::days(10));
+        let later = assemble(&file, &[], &[], today() + Duration::days(10));
         assert_ne!(first.warnings, later.warnings);
         assert_eq!(first.bets, later.bets);
     }
@@ -571,7 +660,7 @@ mod tests {
         let previous_hash = before.source_hash.clone();
 
         let file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
-        let view = assemble(&file, &[], today());
+        let view = assemble(&file, &[], &[], today());
         let attached = attach(before, Some(view.clone()));
 
         assert_eq!(attached.schema_version, crate::model::SCHEMA_VERSION);

@@ -2,25 +2,26 @@
 //!
 //! Responsibilities:
 //! - derive identity staleness from `next_review` alone;
-//! - fire the nine named `RoadmapWarningKind` predicates;
+//! - fire the ten named `RoadmapWarningKind` predicates;
 //! - match no-go terms as whole tokens against bead titles and labels;
 //! - pick the earliest outstanding review per source and order the warnings.
 //!
 //! Rationale: roadmap health is named advisories, never a verdict: nothing here
 //! touches `Health` or an exit code. Every predicate is a pure function of the
-//! validated file, the tracker records, and the pinned evaluation date, so two
-//! runs over identical inputs emit identical warnings. Callers pass the bets
-//! and no-gos that survived the render bounds, so every warning subject is an
-//! entry the lens actually shows. The one tunable is the circuit breaker
-//! factor, kept here as the in-code default for the
-//! `roadmap.circuit_breaker_factor` config key (decision 23).
+//! validated file, the tracker records, the observed openspec ids, and the
+//! pinned evaluation date, so two runs over identical inputs emit identical
+//! warnings. Callers pass the bets, no-gos, and invariants that survived the
+//! render bounds, so every warning subject is an entry the lens actually
+//! shows. The one tunable is the circuit breaker factor, kept here as the
+//! in-code default for the `roadmap.circuit_breaker_factor` config key
+//! (decision 23).
 
 use chrono::NaiveDate;
 
 use crate::curation::parse_human_date;
 use crate::health::links::SIGNAL_HORIZON_DAYS;
 use crate::model::{
-    BetStatus, BetView, Horizon, IdentityView, NoGoView, ReviewDue, RoadmapWarning,
+    BetStatus, BetView, Horizon, IdentityView, InvariantView, NoGoView, ReviewDue, RoadmapWarning,
     RoadmapWarningKind, Staleness,
 };
 use crate::readers::beads::IssueRecord;
@@ -113,15 +114,19 @@ pub(super) fn review_due(identity: &IdentityView, bets: &[BetView]) -> ReviewDue
 
 /// Collect every roadmap warning for the evaluated file.
 ///
-/// `bets` and `no_gos` are the retained, post-bound lists: a truncated entry
-/// never emits a warning, so every subject can be found in the rendered view.
-/// Warning lists are never bounded; ordering happens here so the lens never
-/// depends on hash-map or file iteration order.
+/// `bets`, `no_gos`, and `invariants` are the retained, post-bound lists: a
+/// truncated entry never emits a warning, so every subject can be found in the
+/// rendered view. `spec_ids` are the spec and change ids the openspec reading
+/// observed; `enforced_by` references resolve against them. Warning lists are
+/// never bounded; ordering happens here so the lens never depends on hash-map
+/// or file iteration order.
 pub(super) fn collect(
     identity: &IdentityView,
     bets: &[BetView],
     no_gos: &[NoGoView],
+    invariants: &[InvariantView],
     records: &[IssueRecord],
+    spec_ids: &[String],
     evaluation_date: NaiveDate,
 ) -> Vec<RoadmapWarning> {
     let mut warnings = Vec::new();
@@ -146,6 +151,7 @@ pub(super) fn collect(
         bet_warnings(bet, records, evaluation_date, &mut warnings);
     }
     no_go_warnings(no_gos, records, &mut warnings);
+    invariant_warnings(invariants, spec_ids, &mut warnings);
     order(&mut warnings);
     warnings
 }
@@ -312,6 +318,47 @@ fn bead_matches(record: &IssueRecord, term: &str) -> bool {
         || record.labels.iter().any(|label| token_matches(label, term))
 }
 
+/// Fire `invariant_enforcer_missing` once per invariant whose `enforced_by`
+/// reference resolves to nothing.
+///
+/// Advisory by contract: the invariant stays admitted and the verdict never
+/// moves; the warning only tells a human the named enforcer is gone.
+fn invariant_warnings(
+    invariants: &[InvariantView],
+    spec_ids: &[String],
+    warnings: &mut Vec<RoadmapWarning>,
+) {
+    for invariant in invariants {
+        if !enforcer_resolves(&invariant.enforced_by, spec_ids) {
+            warnings.push(RoadmapWarning {
+                code: RoadmapWarningKind::InvariantEnforcerMissing,
+                subject: invariant.id.clone(),
+                detail: format!(
+                    "enforced_by `{}` names no known spec, change, or test id",
+                    invariant.enforced_by
+                ),
+            });
+        }
+    }
+}
+
+/// True when an `enforced_by` reference names a known openspec id.
+///
+/// Resolution rule, kept deliberately simple: the whole reference matches one
+/// observed spec or change id verbatim, or its first `/` segment does. A
+/// reference like `claims-adjudication/adopt-applies` therefore resolves while
+/// the change `claims-adjudication` exists, even though the scenario half is
+/// never validated — the reader observes directory ids, not scenario anchors.
+/// An absent or unreadable store contributes no ids, so every reference is
+/// unresolved there, which is the honest reading: nothing observable enforces
+/// the invariant.
+fn enforcer_resolves(reference: &str, spec_ids: &[String]) -> bool {
+    let head = reference.split('/').next().unwrap_or_default();
+    spec_ids
+        .iter()
+        .any(|id| id == reference || (head != reference && id == head))
+}
+
 /// True when `term` occurs in `text` delimited as a whole token.
 ///
 /// Both sides are lowercased and typographic hyphens are folded first. A token
@@ -388,7 +435,7 @@ mod tests {
     use crate::model::Enforcement;
     use crate::roadmap::file::IdentityEntry;
     use crate::roadmap::test_support::{
-        bet, identity_view, no_go, record, roadmap_file, today, today_instant,
+        bet, identity_view, invariant_view, no_go, record, roadmap_file, today, today_instant,
     };
 
     fn codes(warnings: &[RoadmapWarning]) -> Vec<RoadmapWarningKind> {
@@ -443,7 +490,7 @@ mod tests {
     fn identity_review_overdue_fires_without_or_past_next_review() {
         let evaluation = today();
         let no_schedule = identity_view(None);
-        let warnings = collect(&no_schedule, &[], &[], &[], evaluation);
+        let warnings = collect(&no_schedule, &[], &[], &[], &[], &[], evaluation);
         assert_eq!(
             codes(&warnings),
             vec![RoadmapWarningKind::IdentityReviewOverdue]
@@ -457,7 +504,7 @@ mod tests {
 
         // A passed date is the same advisory, with the date as evidence.
         let passed = identity_view(Some("2026-11-17"));
-        let warnings = collect(&passed, &[], &[], &[], evaluation);
+        let warnings = collect(&passed, &[], &[], &[], &[], &[], evaluation);
         assert_eq!(
             codes(&warnings),
             vec![RoadmapWarningKind::IdentityReviewOverdue]
@@ -469,10 +516,10 @@ mod tests {
 
         // Due today and later both count as scheduled.
         let due_today = identity_view(Some("2026-11-18"));
-        assert!(collect(&due_today, &[], &[], &[], evaluation).is_empty());
+        assert!(collect(&due_today, &[], &[], &[], &[], &[], evaluation).is_empty());
 
         let scheduled = identity_view(Some("2027-01-01"));
-        assert!(collect(&scheduled, &[], &[], &[], evaluation).is_empty());
+        assert!(collect(&scheduled, &[], &[], &[], &[], &[], evaluation).is_empty());
     }
 
     #[test]
@@ -490,7 +537,9 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[over],
             &[],
+            &[],
             &[open_epic("epic-over")],
+            &[],
             evaluation,
         );
         assert_eq!(
@@ -506,7 +555,9 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[breaker],
             &[],
+            &[],
             &[open_epic("epic-breaker")],
+            &[],
             evaluation,
         );
         assert_eq!(
@@ -524,7 +575,9 @@ mod tests {
                 &identity_view(Some("2027-01-01")),
                 &[exactly],
                 &[],
+                &[],
                 &[open_epic("epic-exactly")],
+                &[],
                 evaluation
             )
             .is_empty()
@@ -545,6 +598,8 @@ mod tests {
             let warnings = collect(
                 &identity_view(Some("2027-01-01")),
                 &[old],
+                &[],
+                &[],
                 &[],
                 &[],
                 evaluation,
@@ -571,6 +626,8 @@ mod tests {
                 &[without_epic],
                 &[],
                 &[],
+                &[],
+                &[],
                 evaluation,
             );
             assert!(
@@ -586,6 +643,8 @@ mod tests {
             let warnings = collect(
                 &identity_view(Some("2027-01-01")),
                 &[without_epic],
+                &[],
+                &[],
                 &[],
                 &[],
                 evaluation,
@@ -607,7 +666,9 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[active_bet],
             &[],
+            &[],
             &[closed],
+            &[],
             evaluation,
         );
         assert!(codes(&warnings).contains(&RoadmapWarningKind::BetEpicClosedNotRetired));
@@ -624,7 +685,9 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[active_bet],
             &[],
+            &[],
             &[stale],
+            &[],
             evaluation,
         );
         assert!(codes(&warnings).contains(&RoadmapWarningKind::BetNoTransition));
@@ -636,7 +699,9 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[fresh_bet],
             &[],
+            &[],
             &[fresh],
+            &[],
             evaluation,
         );
         assert!(!codes(&warnings).contains(&RoadmapWarningKind::BetNoTransition));
@@ -650,28 +715,44 @@ mod tests {
         let mut now_no_epic = bet("now-no-epic", BetStatus::Building);
         now_no_epic.horizon = Horizon::Now;
         now_no_epic.epic = None;
-        let warnings = collect(&identity, &[now_no_epic], &[], &[], evaluation);
+        let warnings = collect(&identity, &[now_no_epic], &[], &[], &[], &[], evaluation);
         assert!(codes(&warnings).contains(&RoadmapWarningKind::HorizonEpicMismatch));
 
         let mut now_closed = bet("now-closed", BetStatus::Building);
         now_closed.horizon = Horizon::Now;
         now_closed.epic = Some("podras-abc".to_string());
         let closed = record("podras-abc", "podras-abc", false, Some(today_instant()));
-        let warnings = collect(&identity, &[now_closed], &[], &[closed], evaluation);
+        let warnings = collect(
+            &identity,
+            &[now_closed],
+            &[],
+            &[],
+            &[closed],
+            &[],
+            evaluation,
+        );
         assert!(codes(&warnings).contains(&RoadmapWarningKind::HorizonEpicMismatch));
 
         let mut later_open = bet("later-open", BetStatus::Shaping);
         later_open.horizon = Horizon::Later;
         later_open.epic = Some("podras-abc".to_string());
         let open = record("podras-abc", "podras-abc", true, Some(today_instant()));
-        let warnings = collect(&identity, &[later_open], &[], &[open], evaluation);
+        let warnings = collect(&identity, &[later_open], &[], &[], &[open], &[], evaluation);
         assert!(!codes(&warnings).contains(&RoadmapWarningKind::HorizonEpicMismatch));
 
         let mut later_closed = bet("later-closed", BetStatus::Shaping);
         later_closed.horizon = Horizon::Later;
         later_closed.epic = Some("podras-abc".to_string());
         let closed = record("podras-abc", "podras-abc", false, None);
-        let warnings = collect(&identity, &[later_closed], &[], &[closed], evaluation);
+        let warnings = collect(
+            &identity,
+            &[later_closed],
+            &[],
+            &[],
+            &[closed],
+            &[],
+            evaluation,
+        );
         assert!(codes(&warnings).contains(&RoadmapWarningKind::HorizonEpicMismatch));
     }
 
@@ -696,7 +777,9 @@ mod tests {
                 &identity,
                 &[now_no_epic, later_closed],
                 &[],
+                &[],
                 &[closed],
+                &[],
                 evaluation,
             );
             assert!(
@@ -717,6 +800,8 @@ mod tests {
             &[active_bet],
             &[],
             &[],
+            &[],
+            &[],
             evaluation,
         );
         assert!(codes(&warnings).contains(&RoadmapWarningKind::RoadmapReviewOverdue));
@@ -727,6 +812,8 @@ mod tests {
         let warnings = collect(
             &identity_view(Some("2027-01-01")),
             &[on_the_day],
+            &[],
+            &[],
             &[],
             &[],
             evaluation,
@@ -816,7 +903,9 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[],
             &[no_go_entry],
+            &[],
             &[open, closed, labelled],
+            &[],
             today(),
         );
         let mismatches: Vec<_> = warnings
@@ -860,7 +949,9 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[],
             &[wildcard],
+            &[],
             &[open],
+            &[],
             today(),
         );
         assert!(warnings.is_empty(), "{warnings:?}");
@@ -879,7 +970,9 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[],
             &[entry],
+            &[],
             &[open],
+            &[],
             today(),
         );
         assert_eq!(warnings.len(), 1, "{warnings:?}");
@@ -936,9 +1029,76 @@ mod tests {
             &identity_view(Some("2027-01-01")),
             &[active_bet],
             &[],
+            &[],
             &[unknown],
+            &[],
             evaluation,
         );
         assert!(!codes(&warnings).contains(&RoadmapWarningKind::BetNoTransition));
+    }
+
+    #[test]
+    fn unresolved_enforcer_fires_once_per_invariant() {
+        let evaluation = today();
+        let invariants = [
+            invariant_view("claims-adopt", "claims-adjudication/adopt-applies"),
+            invariant_view("graph-shape", "roadmap-v1/graph_shape"),
+        ];
+        let warnings = collect(
+            &identity_view(Some("2027-01-01")),
+            &[],
+            &[],
+            &invariants,
+            &[],
+            &[],
+            evaluation,
+        );
+        assert_eq!(
+            codes(&warnings),
+            vec![RoadmapWarningKind::InvariantEnforcerMissing; 2]
+        );
+        assert_eq!(warnings[0].subject, "claims-adopt");
+        assert_eq!(warnings[1].subject, "graph-shape");
+        assert!(
+            warnings[0]
+                .detail
+                .contains("`claims-adjudication/adopt-applies`"),
+            "the advisory names the raw reference: {}",
+            warnings[0].detail
+        );
+    }
+
+    #[test]
+    fn enforcer_resolves_by_whole_reference_or_first_segment() {
+        let ids: Vec<String> = vec![
+            "claims-adjudication".to_string(),
+            "roadmap-v1/whole-match".to_string(),
+        ];
+        // First `/` segment matches a known change id.
+        assert!(enforcer_resolves("claims-adjudication/adopt-applies", &ids));
+        // The whole reference matches an id verbatim.
+        assert!(enforcer_resolves("roadmap-v1/whole-match", &ids));
+        // A bare id also resolves, as its own first segment.
+        assert!(enforcer_resolves("claims-adjudication", &ids));
+        // Neither segment nor whole is known.
+        assert!(!enforcer_resolves("other-store/derive", &ids));
+        // An empty store resolves nothing.
+        assert!(!enforcer_resolves("claims-adjudication", &[]));
+
+        let known = vec!["claims-adjudication".to_string()];
+        let invariant = invariant_view("claims-adopt", "claims-adjudication/adopt-applies");
+        let warnings = collect(
+            &identity_view(Some("2027-01-01")),
+            &[],
+            &[],
+            &[invariant],
+            &[],
+            &known,
+            today(),
+        );
+        assert!(
+            codes(&warnings).is_empty(),
+            "a resolved reference emits nothing: {warnings:?}"
+        );
     }
 }
