@@ -182,8 +182,11 @@
       "type": "object",
       "properties": {
         "admitted_at": {
-          "description": "Admission decision date.",
-          "type": "string"
+          "description": "Admission decision date; absent until a verb admits the bet.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "appetite_weeks": {
           "description": "Appetite in weeks; the circuit breaker escalates past 1.25x.",
@@ -256,7 +259,6 @@
         "appetite_weeks",
         "owner",
         "status",
-        "admitted_at",
         "last_reviewed"
       ]
     },

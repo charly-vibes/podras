@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-11-18",
-    "generated_at": "2026-12-01T15:14:45.309018082Z",
+    "generated_at": "2026-12-01T15:20:59.793772113Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-01T15:09:44Z",
+        "observed_at": "2026-12-01T15:14:51Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -57,6 +57,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "495cfad508778178f1927e8fc86479db848a600e",
+        "committed_at": "2026-12-01T15:14:51Z",
+        "subject": "chore(roadmap): admit podras's own decision record (v0.3.0 invariants live)",
+        "outcome": null
+      },
+      {
         "sha": "30837589c401723caed69c151257b4efc3973291",
         "committed_at": "2026-12-01T15:09:44Z",
         "subject": "chore(wai): close session (v0.3.0 released, handoff 2026-12-01)",
@@ -79,12 +85,6 @@
         "committed_at": "2026-12-01T15:07:16Z",
         "subject": "chore(openspec): archive add-invariants-lens (delta row sync + render regen)",
         "outcome": null
-      },
-      {
-        "sha": "9c774292c4e6a624334c61b9f5d41d5bb11b5b4e",
-        "committed_at": "2026-12-01T14:38:25Z",
-        "subject": "chore(release): bump to 0.3.0",
-        "outcome": null
       }
     ],
     "health": {
@@ -102,11 +102,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 82
+        "recent": 83
       }
     },
-    "head_sha": "30837589c401723caed69c151257b4efc3973291",
-    "source_hash": "64df72803f63ca38b9c73fadf8c00eeae94742956053e5631655bf812e04a1c7",
+    "head_sha": "495cfad508778178f1927e8fc86479db848a600e",
+    "source_hash": "2b41d62bbbc07d22e509fa3eaa7e9eaecb2654d37decb3ef582636c5c927ac14",
     "warnings": [],
     "roadmap": {
       "identity": {
@@ -125,7 +125,7 @@
           "owner": "charly",
           "epic": null,
           "status": "shaping",
-          "admitted_at": "2026-11-18",
+          "admitted_at": null,
           "last_reviewed": "2026-12-01",
           "review_or_kill": null,
           "revive_when": null,

@@ -315,6 +315,13 @@ impl<'a> BetSpec<'a> {
         self
     }
 
+    /// Drop the admission date: a shaping bet carries none until a verb
+    /// admits it (decision 17).
+    pub(crate) fn unadmitted(mut self) -> Self {
+        self.admitted_at = "";
+        self
+    }
+
     /// Set the admission and review dates together.
     pub(crate) fn admitted(mut self, admitted_at: &'a str, reviewed_at: &'a str) -> Self {
         self.admitted_at = admitted_at;
@@ -356,10 +363,13 @@ impl<'a> BetSpec<'a> {
         if let Some(epic) = self.epic {
             out.push_str(&format!("epic = \"{epic}\"\n"));
         }
-        out.push_str(&format!(
-            "status = \"{}\"\nadmitted_at = \"{}\"\nlast_reviewed = \"{}\"\n",
-            self.status, self.admitted_at, self.reviewed_at,
-        ));
+        out.push_str(&format!("status = \"{}\"\n", self.status));
+        // An unadmitted bet omits the field entirely: an empty string is not
+        // a date, and absence is the shape decision 17 declares.
+        if !self.admitted_at.is_empty() {
+            out.push_str(&format!("admitted_at = \"{}\"\n", self.admitted_at));
+        }
+        out.push_str(&format!("last_reviewed = \"{}\"\n", self.reviewed_at));
         if let Some(date) = self.review_or_kill {
             out.push_str(&format!("review_or_kill = \"{date}\"\n"));
         }

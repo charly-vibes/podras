@@ -167,23 +167,27 @@ fn bet_warnings(
 
     if active {
         let appetite_days = i64::from(bet.appetite_weeks) * 7;
-        let age_days = (evaluation_date - bet.admitted_at).num_days();
-        if circuit_breaker_overrun(bet.admitted_at, bet.appetite_weeks, evaluation_date) {
-            warnings.push(RoadmapWarning {
-                code: RoadmapWarningKind::CircuitBreakerDue,
-                subject: bet.id.clone(),
-                detail: format!(
-                    "active {age_days}d, appetite {appetite_days}d, circuit breaker at {}d \
-                     ({CIRCUIT_BREAKER_FACTOR}x)",
-                    appetite_days as f64 * CIRCUIT_BREAKER_FACTOR
-                ),
-            });
-        } else if age_days > appetite_days {
-            warnings.push(RoadmapWarning {
-                code: RoadmapWarningKind::BetAgeExceedsAppetite,
-                subject: bet.id.clone(),
-                detail: format!("active {age_days}d, appetite {appetite_days}d"),
-            });
+        // The appetite clock starts at admission; an unadmitted bet (shaping)
+        // has no clock yet, so the breaker cannot run on it.
+        if let Some(admitted_at) = bet.admitted_at {
+            let age_days = (evaluation_date - admitted_at).num_days();
+            if circuit_breaker_overrun(admitted_at, bet.appetite_weeks, evaluation_date) {
+                warnings.push(RoadmapWarning {
+                    code: RoadmapWarningKind::CircuitBreakerDue,
+                    subject: bet.id.clone(),
+                    detail: format!(
+                        "active {age_days}d, appetite {appetite_days}d, circuit breaker at {}d \
+                         ({CIRCUIT_BREAKER_FACTOR}x)",
+                        appetite_days as f64 * CIRCUIT_BREAKER_FACTOR
+                    ),
+                });
+            } else if age_days > appetite_days {
+                warnings.push(RoadmapWarning {
+                    code: RoadmapWarningKind::BetAgeExceedsAppetite,
+                    subject: bet.id.clone(),
+                    detail: format!("active {age_days}d, appetite {appetite_days}d"),
+                });
+            }
         }
 
         if let Some(review_or_kill) = bet.review_or_kill
@@ -531,7 +535,7 @@ mod tests {
 
         let mut over = bet("over", BetStatus::Building);
         over.appetite_weeks = 6;
-        over.admitted_at = today() - chrono::Duration::days(43);
+        over.admitted_at = Some(today() - chrono::Duration::days(43));
         over.epic = Some("epic-over".to_string());
         let warnings = collect(
             &identity_view(Some("2027-01-01")),
@@ -549,7 +553,7 @@ mod tests {
 
         let mut breaker = bet("breaker", BetStatus::Building);
         breaker.appetite_weeks = 6;
-        breaker.admitted_at = today() - chrono::Duration::days(53);
+        breaker.admitted_at = Some(today() - chrono::Duration::days(53));
         breaker.epic = Some("epic-breaker".to_string());
         let warnings = collect(
             &identity_view(Some("2027-01-01")),
@@ -568,7 +572,7 @@ mod tests {
         // Exactly at appetite is not over it.
         let mut exactly = bet("exactly", BetStatus::Building);
         exactly.appetite_weeks = 6;
-        exactly.admitted_at = today() - chrono::Duration::days(42);
+        exactly.admitted_at = Some(today() - chrono::Duration::days(42));
         exactly.epic = Some("epic-exactly".to_string());
         assert!(
             collect(
@@ -594,7 +598,7 @@ mod tests {
             BetStatus::Killed,
         ] {
             let mut old = bet("old", status);
-            old.admitted_at = today() - chrono::Duration::days(365);
+            old.admitted_at = Some(today() - chrono::Duration::days(365));
             let warnings = collect(
                 &identity_view(Some("2027-01-01")),
                 &[old],

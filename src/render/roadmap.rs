@@ -205,7 +205,7 @@ fn render_warnings(out: &mut String, view: &RoadmapView) {
 fn bet_lines(bet: &BetView) -> [String; 3] {
     let mut lifecycle = format!(
         "  - admitted: {}; last reviewed: {}; review or kill: {}",
-        date(bet.admitted_at),
+        opt_date(bet.admitted_at),
         date(bet.last_reviewed),
         opt_date(bet.review_or_kill),
     );

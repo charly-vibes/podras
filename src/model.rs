@@ -434,9 +434,9 @@ pub struct BetView {
     pub epic: Option<String>,
     /// Lifecycle state.
     pub status: BetStatus,
-    /// Admission decision date.
-    #[schemars(with = "String")]
-    pub admitted_at: NaiveDate,
+    /// Admission decision date; absent until a verb admits the bet.
+    #[schemars(with = "Option<String>")]
+    pub admitted_at: Option<NaiveDate>,
     /// When a human last reviewed the bet.
     #[schemars(with = "String")]
     pub last_reviewed: NaiveDate,

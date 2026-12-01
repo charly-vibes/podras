@@ -113,11 +113,7 @@ fn bet_view(entry: &BetEntry, evaluation_date: NaiveDate) -> BetView {
         owner: entry.owner.clone(),
         epic: entry.epic.clone(),
         status: entry.status,
-        admitted_at: entry
-            .admitted_at
-            .as_deref()
-            .and_then(parse_human_date)
-            .unwrap_or(evaluation_date),
+        admitted_at: entry.admitted_at.as_deref().and_then(parse_human_date),
         last_reviewed: parse_human_date(&entry.last_reviewed).unwrap_or(evaluation_date),
         review_or_kill: entry.review_or_kill.as_deref().and_then(parse_human_date),
         revive_when: entry.revive_when.clone(),
@@ -250,7 +246,7 @@ pub(crate) mod test_support {
             owner: "charly".to_string(),
             epic: None,
             status,
-            admitted_at: today(),
+            admitted_at: Some(today()),
             last_reviewed: today(),
             review_or_kill: None,
             revive_when: None,
@@ -332,7 +328,7 @@ pub(crate) mod test_support {
             owner: bet.owner.clone(),
             epic: bet.epic.clone(),
             status: bet.status,
-            admitted_at: Some(bet.admitted_at.to_string()),
+            admitted_at: bet.admitted_at.map(|date| date.to_string()),
             last_reviewed: bet.last_reviewed.to_string(),
             review_or_kill: bet.review_or_kill.map(|date| date.to_string()),
             revive_when: bet.revive_when.clone(),
@@ -436,13 +432,13 @@ mod tests {
     fn ties_sort_by_admission_then_id() {
         let mut file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
         let mut oldest = bet("z-oldest", BetStatus::Building);
-        oldest.admitted_at = today() - Duration::days(10);
+        oldest.admitted_at = Some(today() - Duration::days(10));
         let mut newest = bet("a-newest", BetStatus::Building);
-        newest.admitted_at = today();
+        newest.admitted_at = Some(today());
         let mut middle_b = bet("b-middle", BetStatus::Building);
-        middle_b.admitted_at = today() - Duration::days(2);
+        middle_b.admitted_at = Some(today() - Duration::days(2));
         let mut middle_a = bet("a-middle", BetStatus::Building);
-        middle_a.admitted_at = today() - Duration::days(2);
+        middle_a.admitted_at = Some(today() - Duration::days(2));
         for bet in [newest, middle_b, middle_a, oldest] {
             file.bets.push(entry(&bet));
         }
@@ -457,9 +453,9 @@ mod tests {
         let mut file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
         for index in 0..7 {
             let mut building = bet(&format!("bet-{index}"), BetStatus::Building);
-            building.admitted_at = today() - Duration::days(i64::from(6 - index));
+            building.admitted_at = Some(today() - Duration::days(i64::from(6 - index)));
             let mut killed = bet(&format!("dead-{index}"), BetStatus::Killed);
-            killed.admitted_at = today() - Duration::days(i64::from(index));
+            killed.admitted_at = Some(today() - Duration::days(i64::from(index)));
             file.bets.push(entry(&building));
             file.bets.push(entry(&killed));
         }
@@ -585,7 +581,7 @@ mod tests {
         let mut file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
         for index in 0..7 {
             let mut committed = bet(&format!("bet-{index}"), BetStatus::Committed);
-            committed.admitted_at = today() - Duration::days(i64::from(index));
+            committed.admitted_at = Some(today() - Duration::days(i64::from(index)));
             // Committed without an epic: every retained one warns.
             file.bets.push(entry(&committed));
         }
@@ -616,7 +612,7 @@ mod tests {
         let mut file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
         for index in 0..7 {
             let mut building = bet(&format!("bet-{index}"), BetStatus::Building);
-            building.admitted_at = today() - Duration::days(i64::from(6 - index));
+            building.admitted_at = Some(today() - Duration::days(i64::from(6 - index)));
             // The truncated tail declares the earliest reviews.
             building.review_or_kill = Some(NaiveDate::from_ymd_opt(2027, 1, 1).unwrap());
             if index < 5 {
@@ -639,7 +635,7 @@ mod tests {
     fn assemble_is_pure_over_its_arguments() {
         let mut file = roadmap_file(identity_entry(), Vec::new(), Vec::new());
         let mut building = bet("brief-v2", BetStatus::Building);
-        building.admitted_at = today() - Duration::days(50);
+        building.admitted_at = Some(today() - Duration::days(50));
         file.bets.push(entry(&building));
 
         let first = assemble(&file, &[], &[], today());

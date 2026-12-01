@@ -1947,3 +1947,42 @@ fn roadmap_read_only() {
         "`podras roadmap` refuses an unreadable file: {stderr}"
     );
 }
+
+#[test]
+fn unadmitted_shaping_bet_renders_no_fabricated_admission_date() {
+    // A shaping bet carries no admitted_at until a verb admits it (decision
+    // 17): the lens and the envelope must render `none`/null, never the
+    // evaluation date.
+    let bet = BetSpec::new("shaping-bet", "Shape the next bet", "shaping", "next").unadmitted();
+    let repo = fixtures::fixture_with_roadmap(&fixtures::roadmap_file(
+        &fixtures::identity(Some("2027-05-18")),
+        &[bet.render()],
+        &[],
+    ));
+    let lens = fixtures::roadmap_narrative(&repo);
+    fixtures::assert_section(
+        &lens,
+        "Next",
+        &[
+            "- shaping-bet — Shape the next bet (status: shaping; horizon: next; appetite: 6w; owner: charly; epic: none)",
+            "  - outcome: The bet lands",
+            "  - admitted: none; last reviewed: 2026-11-01; review or kill: none",
+        ],
+    );
+    let bets = fixtures::roadmap_data(&repo)["roadmap"]["bets"]
+        .as_array()
+        .unwrap()
+        .to_vec();
+    assert_eq!(bets.len(), 1, "the shaping bet is the only bet");
+    assert!(
+        bets[0].get("admitted_at").is_some_and(Value::is_null),
+        "an unadmitted bet carries admitted_at null, not a fabricated date: {bets:?}"
+    );
+    // An unadmitted bet has no appetite clock: no circuit-breaker warning.
+    assert!(
+        fixtures::roadmap_data(&repo)["roadmap"]["warnings"]
+            .as_array()
+            .is_none_or(|w| w.is_empty()),
+        "an unadmitted bet fires no warning: {bets:?}"
+    );
+}
