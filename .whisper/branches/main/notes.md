@@ -449,3 +449,14 @@ Next: pick a thread — podras-ite (bd export double-encodes metadata.files as J
   Unresolved: none blocking. Open podras threads if returning: CORR-003 (deliberate openspec change, from older handoff) and remaining genesis fleet-adoption rows (sunshine, funkalization-62, bajan bump, wildcard wrap v1) per add-fleet-adoption-plan tasks.
   
   Validation: podras brief beads source fresh (verified target binary); bd export grep shows zero stringified files values; git push succeeded (8ab605c..ccaf090).
+- 2026-12-01T15:09:02Z [id:f661126ac1cdf155d5a74976af05f81a214deba4b8444cfe476f6103c1ff4325] (#resume-awaiting-upstream-8641) Format: 1 | 2026-12-01T12:08Z | repo charly-vibes/podras (podras checkout, .whisper repo-local) | branch main | HEAD 4c25edc | session close after gh#1-3 release loop. Previous entry: none.
+  
+  Objective: done — all 6 gh-issue tickets implemented, reviewed (rule-of-5, two passes), closed, committed, pushed, and released as v0.3.0 (GitHub release 6 assets, crates.io 0.3.0, taps updated after one infra retry: Ubuntu mirror 503 killed the aarch64 apt step; rerun --failed went green).
+  
+  Current phase: none — no open work in this repo. bd: 0 open, 0 in_progress, all gh#1-3 tickets closed. openspec add-invariants-lens archived to changes/archive/2026-12-01-add-invariants-lens, deltas synced, brief-drift clean, ah check --run-tests 73 passed.
+  
+  Exact next action: check maintainer response on gastownhall/beads#8641 (metadata pre-stringification guard; we offered to implement whichever guard maintainers prefer — filing-time validation vs bd doctor check). Second: consider a PR for charly-vibes/genesis#17 (redactor secret-value rule over-eats prose after bare keywords; fix = gate on key/value context; owner genesis/src/feedback/redactor/mod.rs:45-58,73).
+  
+  Decisions/constraints: invariants admission is human-only — no verb writes [[invariants]]; this repo's own .podras/roadmap.toml must never be edited by agents (repo rule). Reverse harvest direction (scenario enforcing no invariant) descoped per add-invariants-lens design.md.
+  
+  Validation: just ci green (229 tests) at v0.3.0; brief-drift clean; ah check clean. Unknowns: none material.
