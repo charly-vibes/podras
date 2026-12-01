@@ -122,18 +122,28 @@ fi
 # warnings, and clone-local provenance (the curation file mtime, per-source
 # observed_at/staleness, and absolute-path details) from every row.
 normalize_json() {
+    # Git recency is HEAD-relative by construction: every commit moves the
+    # recent list, head_sha, and the recent-omission count, so a render made
+    # one commit earlier can never content-match a render of the new HEAD.
+    # Those fields are normalized out; everything else — identity, roadmap,
+    # curation sections, cli_version — must match exactly.
     jq 'del(.data.generated_at, .data.source_hash, .data.warnings, .meta.author)
+        | del(.data.recent, .data.head_sha, .data.truncation.omitted_counts.recent)
         | del(.data.curation.updated_at)
         | (.data.sources[]? |= del(.observed_at, .staleness, .detail))' "$1"
 }
 
 # Markdown normalization: compare the narrative through the health section and
 # stop at the final sources/freshness section, whose mtimes and stamp are
-# clone-local. This detects content drift, not freshness drift.
+# clone-local. The Recent section is HEAD-relative (see normalize_json) and is
+# skipped whole. This detects content drift, not freshness or recency drift.
 normalize_markdown() {
     awk '
         /^## Sources & freshness/ { exit }
         /^Freshness: generated_at / { next }
+        /^## Recent/ { in_recent = 1; next }
+        /^## / { in_recent = 0 }
+        in_recent { next }
         { print }
     ' "$1"
 }

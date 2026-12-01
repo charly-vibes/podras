@@ -1,12 +1,12 @@
 {
   "ok": true,
   "envelope_version": "0.1",
-  "cli_version": "0.3.0",
+  "cli_version": "0.3.1",
   "envelope_kind": "ok",
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-11-18",
-    "generated_at": "2026-12-01T15:55:08.055034783Z",
+    "generated_at": "2026-12-01T16:28:56.465008947Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-01T15:22:22Z",
+        "observed_at": "2026-12-01T16:28:07Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -57,33 +57,33 @@
     "needs_retriage": [],
     "recent": [
       {
-        "sha": "745e34c2affda61d8dfe68f1beeee630dc329f80",
-        "committed_at": "2026-12-01T15:22:22Z",
-        "subject": "chore(release): bump to 0.3.1",
+        "sha": "656c53930d3f4974469108ad35545fc063ee7b7e",
+        "committed_at": "2026-12-01T16:28:07Z",
+        "subject": "ci: probe commit — HEAD moves past the committed render (drift normalization check)",
         "outcome": null
       },
       {
-        "sha": "a6e5ca051ea50ba857c61ec0b3694e7d644750fc",
-        "committed_at": "2026-12-01T15:21:10Z",
-        "subject": "fix(roadmap): render unadmitted bets as admitted: none, never a fabricated date",
+        "sha": "4a21063d577e7937bcfdd46fbcb8e03ea0fb03be",
+        "committed_at": "2026-12-01T16:18:28Z",
+        "subject": "ci: full-history checkouts — record-lag and render-drift need the same git view as local runs",
         "outcome": null
       },
       {
-        "sha": "495cfad508778178f1927e8fc86479db848a600e",
-        "committed_at": "2026-12-01T15:14:51Z",
-        "subject": "chore(roadmap): admit podras's own decision record (v0.3.0 invariants live)",
+        "sha": "28731e6d6506f23e1b61a59aa9f45bb1c598dbc5",
+        "committed_at": "2026-12-01T16:09:06Z",
+        "subject": "ci: install kaya-vibes@0.4.1 — the kaya crate was renamed upstream",
         "outcome": null
       },
       {
-        "sha": "30837589c401723caed69c151257b4efc3973291",
-        "committed_at": "2026-12-01T15:09:44Z",
-        "subject": "chore(wai): close session (v0.3.0 released, handoff 2026-12-01)",
+        "sha": "7ad147e36504fed43d5da4a47b6ece551e3f415e",
+        "committed_at": "2026-12-01T16:00:20Z",
+        "subject": "ci: run the committed-renders drift gate on every push",
         "outcome": null
       },
       {
-        "sha": "2b3e7352da1b49f9de7ae1fa532d101a3216c979",
-        "committed_at": "2026-12-01T15:09:12Z",
-        "subject": "chore(whisper): close-session handoff + render/binary-lag env note",
+        "sha": "3c4227746df080ceb9a746074d5e5ea0c13a6456",
+        "committed_at": "2026-12-01T15:56:26Z",
+        "subject": "ci(release): fail tag builds when committed renders drift",
         "outcome": null
       }
     ],
@@ -102,11 +102,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 85
+        "recent": 91
       }
     },
-    "head_sha": "745e34c2affda61d8dfe68f1beeee630dc329f80",
-    "source_hash": "6a6f178e1e803afdf50c87949d0136e1fde727a17e7ccb61eb544fa0729a73a6",
+    "head_sha": "656c53930d3f4974469108ad35545fc063ee7b7e",
+    "source_hash": "4bc1c684b5069b2a15b7b9bbca22837c4ba3296720e1f6fcf2b3242bdb9cacca",
     "warnings": [],
     "roadmap": {
       "identity": {

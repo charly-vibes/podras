@@ -30,12 +30,12 @@ none
 
 ## Recent
 
-- 745e34c2affda61d8dfe68f1beeee630dc329f80 chore(release): bump to 0.3.1 (2026-12-01T15:22:22Z)
-- a6e5ca051ea50ba857c61ec0b3694e7d644750fc fix(roadmap): render unadmitted bets as admitted: none, never a fabricated date (2026-12-01T15:21:10Z)
-- 495cfad508778178f1927e8fc86479db848a600e chore(roadmap): admit podras's own decision record (v0.3.0 invariants live) (2026-12-01T15:14:51Z)
-- 30837589c401723caed69c151257b4efc3973291 chore(wai): close session (v0.3.0 released, handoff 2026-12-01) (2026-12-01T15:09:44Z)
-- 2b3e7352da1b49f9de7ae1fa532d101a3216c979 chore(whisper): close-session handoff + render/binary-lag env note (2026-12-01T15:09:12Z)
-(85 more omitted)
+- 656c53930d3f4974469108ad35545fc063ee7b7e ci: probe commit — HEAD moves past the committed render (drift normalization check) (2026-12-01T16:28:07Z)
+- 4a21063d577e7937bcfdd46fbcb8e03ea0fb03be ci: full-history checkouts — record-lag and render-drift need the same git view as local runs (2026-12-01T16:18:28Z)
+- 28731e6d6506f23e1b61a59aa9f45bb1c598dbc5 ci: install kaya-vibes@0.4.1 — the kaya crate was renamed upstream (2026-12-01T16:09:06Z)
+- 7ad147e36504fed43d5da4a47b6ece551e3f415e ci: run the committed-renders drift gate on every push (2026-12-01T16:00:20Z)
+- 3c4227746df080ceb9a746074d5e5ea0c13a6456 ci(release): fail tag builds when committed renders drift (2026-12-01T15:56:26Z)
+(91 more omitted)
 
 ## Health + confidence
 
@@ -47,11 +47,11 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
 | beads | present | 2026-12-01T15:21:10Z | fresh | none |
-| git | present | 2026-12-01T15:22:22Z | fresh | none |
+| git | present | 2026-12-01T16:28:07Z | fresh | none |
 | openspec | present | 2026-12-01T15:06:39Z | fresh | none |
 | whisper | present | 2026-12-01T15:09:02Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | fresh | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-01T15:55:08Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-01T16:28:56Z; per-source observed_at and staleness are listed above.
