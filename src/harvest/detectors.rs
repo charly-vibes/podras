@@ -87,17 +87,22 @@ impl Vocabulary {
     /// Tokens keep `/` and `.` joined (see [`tokenize_joined`]) so a filesystem
     /// path like `/opt/foo-bar/abc1234` never yields a tracker-shaped token;
     /// the leading `.` is trimmed so sentence punctuation does not hide a
-    /// reference. The known prefix is the token's first `-` segment, so an id
+    /// reference. Because joining glues suffixes like `.md` onto an id, the
+    /// token is cut at its first `.` into a head that is checked against the
+    /// export ids; the known prefix is the head's first `-` segment, so an id
     /// carrying further hyphens (`foo-bar-xyz1`) still matches prefix `foo`.
     pub(super) fn unresolved_tracker_tokens(&self, text: &str) -> BTreeSet<String> {
         tokenize_joined(text)
             .map(|token| token.trim_matches('.').to_ascii_lowercase())
+            .filter(|token| !token.is_empty())
             .filter(|token| {
-                !token.is_empty()
-                    && token
+                let head = token.split('.').next().unwrap_or(token);
+                !head.is_empty()
+                    && head
                         .split_once('-')
                         .is_some_and(|(prefix, _)| self.prefixes.contains(prefix))
                     && !self.ids.contains(token)
+                    && !self.ids.contains(head)
             })
             .collect()
     }

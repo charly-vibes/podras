@@ -16,7 +16,7 @@
 use std::path::Path;
 
 use super::detectors::Vocabulary;
-use super::git::{commit_body_touching, commit_touching};
+use super::git::commit_evidence_touching;
 use super::{Candidate, CandidateKind, Evidence, EvidenceKind};
 use crate::brief::BriefInputs;
 use crate::health::links::SIGNAL_HORIZON_DAYS;
@@ -63,11 +63,11 @@ fn links_tracker(item: &WorkItem, vocabulary: &Vocabulary) -> bool {
 /// One candidate proven by the newest commit touching the change directory.
 fn unlinked_candidate(repo: &Path, item: &WorkItem, vocabulary: &Vocabulary) -> Option<Candidate> {
     let path = format!("{SPECS_CHANGES_DIR}/{}", item.id);
-    let sha = commit_touching(repo, &path)?;
+    let (sha, body) = commit_evidence_touching(repo, &path)?;
     // The newest commit touching the change directory may name a tracker in
     // its body even though the change id and title do not: that is a linked
-    // change, not work in flight. A body fetch failure degrades to unlinked.
-    if commit_body_touching(repo, &path).is_some_and(|body| vocabulary.names_tracker(&body)) {
+    // change, not work in flight.
+    if vocabulary.names_tracker(&body) {
         return None;
     }
     Some(Candidate {

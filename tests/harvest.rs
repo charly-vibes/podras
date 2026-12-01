@@ -256,6 +256,60 @@ fn real_commit_with_trailing_period_resolves() {
     );
 }
 
+/// A dot-suffixed note reference to a RESOLVED id yields no candidate: the
+/// joined token (`foo-bar-abc1.md`) must not hide that the id resolves.
+#[test]
+fn dot_suffixed_resolved_id_not_flagged() {
+    let repo = TempRepo::new();
+    repo.beads_jsonl(&[
+        ("foo-aaa", "Known prefix work", "open"),
+        ("foo-bar-abc1", "Known export id", "open"),
+    ]);
+    repo.whisper_branch("main", "see foo-bar-abc1.md for details");
+    assert_eq!(
+        note_reference_candidates(&repo),
+        Vec::<String>::new(),
+        "a resolved id with a dot suffix must not become an unresolved candidate"
+    );
+}
+
+/// Over-suppression guard: a dot-suffixed reference to an ABSENT id with a
+/// known prefix still yields exactly one candidate naming the whole token.
+#[test]
+fn dot_suffixed_unresolved_id_still_flagged() {
+    let repo = note_fixture("see foo-bar-xyz1.md for background");
+    let summaries = note_reference_candidates(&repo);
+    assert_eq!(summaries.len(), 1, "{summaries:?}");
+    assert!(summaries[0].contains("foo-bar-xyz1.md"), "{}", summaries[0]);
+}
+
+/// A real commit named as `<sha7>.json` resolves: no candidate. The joined
+/// token must not fail the hex-shape probe for its commit part.
+#[test]
+fn dot_suffixed_real_commit_resolves() {
+    let repo = TempRepo::new();
+    repo.beads_jsonl(&[("foo-aaa", "Known prefix work", "open")]);
+    repo.write("src/landed.rs", "// landed\n");
+    repo.commit_at("2026-11-15T00:00:00Z", "landed work");
+    let sha = repo.git(&["rev-parse", "--short=7", "HEAD"]);
+    repo.whisper_branch("main", &format!("Landed as {sha}.json."));
+    assert_eq!(
+        note_reference_candidates(&repo),
+        Vec::<String>::new(),
+        "a real commit named with a .json suffix must resolve"
+    );
+}
+
+/// A `.json`-suffixed commit-shaped token whose commit head does not exist is
+/// still probed and yields exactly one candidate naming the whole token.
+#[test]
+fn dot_suffixed_unresolved_commit_still_flagged() {
+    let repo = note_fixture("see abc1234.json for the export");
+    let summaries = note_reference_candidates(&repo);
+    assert_eq!(summaries.len(), 1, "{summaries:?}");
+    assert!(summaries[0].contains("abc1234.json"), "{}", summaries[0]);
+}
+
 /// A glued config path token matches nothing: no candidate.
 #[test]
 fn config_path_note_reference_yields_no_candidates() {

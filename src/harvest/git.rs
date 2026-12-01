@@ -101,17 +101,19 @@ fn short_sha(sha: &str) -> &str {
     &sha[..sha.len().min(7)]
 }
 
-/// The newest commit touching `path`, read-only and bounded to one query.
-pub(super) fn commit_touching(repo: &Path, path: &str) -> Option<String> {
-    run_git(repo, &["log", "-1", "--format=%H", "--", path]).filter(|sha| !sha.is_empty())
-}
-
-/// Body of the newest commit touching `path`, read-only and bounded to one query.
+/// Sha and body of the newest commit touching `path`, in one bounded query.
 ///
-/// A trimmed empty body or any git failure yields `None`, so callers degrade to
-/// the no-link reading rather than inventing one.
-pub(super) fn commit_body_touching(repo: &Path, path: &str) -> Option<String> {
-    run_git(repo, &["log", "-1", "--format=%B", "--", path]).filter(|body| !body.is_empty())
+/// A missing commit, an empty sha, or any git failure yields `None`, so
+/// callers degrade to the no-link reading rather than inventing one.
+pub(super) fn commit_evidence_touching(repo: &Path, path: &str) -> Option<(String, String)> {
+    let format = format!("--format=%H{SHA_BODY_SEP}%B");
+    let output = run_git(repo, &["log", "-1", &format, "--", path])?;
+    let (sha, body) = output.split_once(SHA_BODY_SEP)?;
+    let sha = sha.trim();
+    if sha.is_empty() {
+        return None;
+    }
+    Some((sha.to_string(), body.trim().to_string()))
 }
 
 /// Whether `token` resolves to a commit object.

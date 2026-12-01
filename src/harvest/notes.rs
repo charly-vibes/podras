@@ -61,10 +61,17 @@ pub(super) fn note_candidates(
 }
 
 /// Commit-shaped tokens in a note body that no git object resolves.
+///
+/// Joining glues suffixes like `.json` onto a sha, so the probe runs on the
+/// token's head (cut at the first `.`) while the emitted token stays whole.
 fn unresolved_commit_tokens(repo: &Path, body: &str) -> BTreeSet<String> {
     tokenize_joined(body)
         .map(|token| token.trim_matches('.').to_ascii_lowercase())
-        .filter(|token| !token.is_empty() && commit_shaped(token) && !commit_exists(repo, token))
+        .filter(|token| !token.is_empty())
+        .filter(|token| {
+            let head = token.split('.').next().unwrap_or(token);
+            !head.is_empty() && commit_shaped(head) && !commit_exists(repo, head)
+        })
         .collect()
 }
 
