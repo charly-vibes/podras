@@ -305,3 +305,56 @@ and checks each brief against ground truth — exit 0, envelope contract,
 determinism, `head_sha` vs git, declared bounds, health layering, curation
 authority, and beads truth (closed beads never render, `next` never leaks
 curated ids). 2026-11-18 baseline: 18/18 repos pass.
+
+## Resolved decisions — capabilities lens (2026-12-02, change add-capabilities-lens)
+
+Direction chosen with the maintainer: hybrid model (derived activity +
+curated lifecycle), standalone lens command, brief envelope stays
+capability-free. Full proposal/design/tasks under
+`openspec/changes/add-capabilities-lens/`; decisions:
+
+27. **Third lens, envelope-independent** — `podras capabilities` emits its own
+    envelope, `schema_version = "capabilities.v1"`; `brief --json` and
+    `roadmap` gain no capability object. Deliberate deviation from decision
+    24's additive-object pattern: the inventory is not a now- or why-fact and
+    must not grow the cold-return envelope every cold reader parses.
+28. **Definitions linked, never duplicated** — capability ids are
+    `openspec/specs/<id>/` directory names; requirement counts from
+    `### Requirement:` headers; in-flight change ids from active
+    (non-`archive/`) `changes/<change>/specs/<capability>/` directories.
+    openspec owns definitions; podras stores no requirement text.
+29. **Two status axes, never conflated** — `activity` is derived
+    (`in-flight|quiescent` from the in-flight delta list); `lifecycle_status`
+    is curated or null, never defaulted. This is decision 20's rule (horizon
+    stored, not computed) applied to capabilities.
+30. **Optional curated file, absent is legal** — `.podras/capabilities.toml`
+    (`[[capabilities]]`: `id`, `status` ∈ `experimental|stable|deprecated`,
+    optional `owner`/`since`/`superseded_by`; optional top-level
+    `last_reviewed`) annotates; absence renders a present lens with null
+    lifecycle. Deviation from `roadmap_missing`: the capabilities lens's
+    primary evidence is the openspec tree, not the state file. Malformed
+    curated file = hard domain error (`capabilities_parse_error` /
+    aggregated `capabilities_invalid`) in `podras capabilities` only. Humans
+    are the only writers; verbs (`stabilize|deprecate`) are the stage-⑦
+    analog, deferred to a future change.
+31. **Warnings advisory, lens-local, never a verdict** — new
+    `CapabilitiesWarningKind`, `warnings[]` sorted by code then subject, exit
+    always 0; the capabilities envelope has no verdict field at all. Codes:
+    `deprecated_capability_touched`, `orphan_delta`, `unknown_curated_id`,
+    `capabilities_review_overdue` (absent `last_reviewed` ⇒ unknown, passed ⇒
+    stale, fired either way). Nothing mutates (`reads-never-mutate` holds).
+32. **Bounded, deterministic** — entries sorted by id, bound 25,
+    `truncation{applied, omitted_count}` declared; warnings never name a
+    dropped entry; identical inputs under `--as-of` are byte-identical apart
+    from `generated_at` (`brief-is-deterministic` holds). An openspec-absent
+    repo renders an empty inventory with a missing evidence row, exit 0 —
+    fleet-sweep repos without openspec must pass.
+33. **Agent surface** — `podras capabilities [--json] [--as-of <date>]
+    [--write] [--schema]`; `--write` emits committed `CAPABILITIES.md` (lens
+    only) + `CAPABILITIES.json` (capabilities envelope) with
+    generated-never-authored semantics and drift-gate coverage; `podras init`
+    adds one AGENTS.md line ("`.podras/capabilities.toml` is a human decision
+    record; agents read the lens, never edit it."). Boundaries: ddl stays the
+    fleet matrix and may ingest `capabilities --json` per repo;
+    spec-vs-test correspondence stays espectacular's (`ah check`); no git
+    activity inference across the axes.
