@@ -12,3 +12,4 @@
 //!
 pub mod file;
 pub mod inventory;
+pub mod warnings;
