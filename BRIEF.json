@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-03",
-    "generated_at": "2026-12-03T11:21:06.959767239Z",
+    "generated_at": "2026-12-03T11:28:22.527299998Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-03T11:20:17Z",
+        "observed_at": "2026-12-03T11:28:05Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-03T11:13:48Z",
+        "observed_at": "2026-12-03T11:21:11Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -52,10 +52,10 @@
     "focus": [],
     "in_flight": [
       {
-        "id": "podras-dy4",
-        "title": "Verify v0.4.0 release channels after tag build",
+        "id": "podras-ply",
+        "title": "Configure TAP_GITHUB_TOKEN secret for release channel updates",
         "status": "open",
-        "priority": 2,
+        "priority": 1,
         "blocked_by": [],
         "age_days": 0,
         "reason": null,
@@ -65,10 +65,10 @@
     "blocked": [],
     "next": [
       {
-        "id": "podras-dy4",
-        "title": "Verify v0.4.0 release channels after tag build",
+        "id": "podras-ply",
+        "title": "Configure TAP_GITHUB_TOKEN secret for release channel updates",
         "status": "open",
-        "priority": 2,
+        "priority": 1,
         "blocked_by": [],
         "age_days": 0,
         "reason": null,
@@ -78,6 +78,12 @@
     "parked": [],
     "needs_retriage": [],
     "recent": [
+      {
+        "sha": "9530832011645bc08559b03826ec2c0edbf275f1",
+        "committed_at": "2026-12-03T11:21:11Z",
+        "subject": "chore: refresh beads export at v0.4.0 (tracks podras-dy4)",
+        "outcome": null
+      },
       {
         "sha": "2951e17982a4de197e9e5a99f1e1e04ab22372b6",
         "committed_at": "2026-12-03T11:13:48Z",
@@ -101,12 +107,6 @@
         "committed_at": "2026-12-03T11:13:01Z",
         "subject": "feat(capabilities): committed renders, drift gate, init line, docs (cap-lens T5)",
         "outcome": null
-      },
-      {
-        "sha": "ea4108d2dfc1fc4012ea8badd15098c9e6d9c922",
-        "committed_at": "2026-12-03T11:13:01Z",
-        "subject": "chore(release): bump to 0.4.0",
-        "outcome": null
       }
     ],
     "health": {
@@ -128,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 106
+        "recent": 107
       }
     },
-    "head_sha": "2951e17982a4de197e9e5a99f1e1e04ab22372b6",
-    "source_hash": "72969ab7f1b59ca5b312e8aa87b6eb18bb089f3b5166838125cbd09ac0393ddb",
+    "head_sha": "9530832011645bc08559b03826ec2c0edbf275f1",
+    "source_hash": "a4d55eca9dbb3ed3bb6532245e2c564a62b7123decf1b288b0bd530a9d9f1a02",
     "warnings": [],
     "roadmap": {
       "identity": {

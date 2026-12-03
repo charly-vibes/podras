@@ -10,7 +10,7 @@ none
 
 ## In flight
 
-- podras-dy4 — Verify v0.4.0 release channels after tag build (status: open; priority: 2; age: 0d)
+- podras-ply — Configure TAP_GITHUB_TOKEN secret for release channel updates (status: open; priority: 1; age: 0d)
 
 ## Blocked / waiting
 
@@ -18,7 +18,7 @@ none
 
 ## Next / ready
 
-- podras-dy4 — Verify v0.4.0 release channels after tag build (status: open; priority: 2; age: 0d)
+- podras-ply — Configure TAP_GITHUB_TOKEN secret for release channel updates (status: open; priority: 1; age: 0d)
 
 ## Parked
 
@@ -30,12 +30,12 @@ none
 
 ## Recent
 
+- 9530832011645bc08559b03826ec2c0edbf275f1 chore: refresh beads export at v0.4.0 (tracks podras-dy4) (2026-12-03T11:21:11Z)
 - 2951e17982a4de197e9e5a99f1e1e04ab22372b6 chore: regenerate committed renders at rebased HEAD (2026-12-03T11:13:48Z)
 - 1eaa0128cc474a6073b88d3c8da233c737ef5e29 fix(capabilities): curated file is a hard error in every mode, --schema included (2026-12-03T11:13:01Z)
 - 30ffed038b5d2bee306c858653de159186ef04af test(capabilities): validation experiments + fleet-sweep lens checks (cap-lens T6) (2026-12-03T11:13:01Z)
 - 506bdfb944ea4ddbbec69c531cede412f46dca43 feat(capabilities): committed renders, drift gate, init line, docs (cap-lens T5) (2026-12-03T11:13:01Z)
-- ea4108d2dfc1fc4012ea8badd15098c9e6d9c922 chore(release): bump to 0.4.0 (2026-12-03T11:13:01Z)
-(106 more omitted)
+(107 more omitted)
 
 ## Health + confidence
 
@@ -47,12 +47,12 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-12-03T11:20:17Z | fresh | none |
-| git | present | 2026-12-03T11:13:48Z | fresh | none |
+| beads | present | 2026-12-03T11:28:05Z | fresh | none |
+| git | present | 2026-12-03T11:21:11Z | fresh | none |
 | openspec | present | 2026-12-03T11:13:01Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-03T11:21:06Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-03T11:28:22Z; per-source observed_at and staleness are listed above.
