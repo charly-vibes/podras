@@ -190,7 +190,7 @@ fn missing() -> SourceRead<SpecSummary> {
 ///
 /// `None` means the parent itself could not be listed; `skip_archive` drops the
 /// `changes/archive` subtree because archived changes are not active work.
-fn child_directories(parent: &Path, skip_archive: bool) -> Option<Vec<PathBuf>> {
+pub(crate) fn child_directories(parent: &Path, skip_archive: bool) -> Option<Vec<PathBuf>> {
     let entries = fs::read_dir(parent).ok()?;
     let mut directories: Vec<PathBuf> = entries
         .filter_map(|entry| entry.ok())
@@ -209,7 +209,7 @@ fn child_directories(parent: &Path, skip_archive: bool) -> Option<Vec<PathBuf>> 
 }
 
 /// Directory name used as the work-item id.
-fn directory_name(directory: &Path) -> String {
+pub(crate) fn directory_name(directory: &Path) -> String {
     directory
         .file_name()
         .and_then(|name| name.to_str())

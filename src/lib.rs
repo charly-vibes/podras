@@ -8,6 +8,7 @@
 //! testing lives in the library.
 
 pub mod brief;
+pub mod capabilities;
 pub mod commands;
 pub mod config;
 pub mod curation;
