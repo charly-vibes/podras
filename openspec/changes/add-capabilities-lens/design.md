@@ -73,8 +73,11 @@ additive-envelope precedent (decision 24).
   detail names which). All advisory, exit 0, nothing mutated
   (`reads-never-mutate` invariant holds).
 - **Decision 32 — bounded, deterministic.** Entries sorted by `id`, bound 25,
-  `truncation{applied, omitted_count}` declared; warnings computed over
-  retained entries and never naming a dropped one; identical inputs under
+  `truncation` declared as the shared `model::Truncation` (`applied` plus
+  `omitted_counts` keyed by section — one envelope convention with
+  brief/roadmap, here keyed `capabilities`), and per-entry in-flight omission
+  declared by `in_flight_total` carrying the full pre-bound count; warnings
+  computed over retained entries and never naming a dropped one; identical inputs under
   `--as-of` are byte-identical apart from `generated_at`
   (`brief-is-deterministic` invariant holds). An openspec-root-absent repo
   renders an empty inventory (`capabilities: []`) with the evidence row

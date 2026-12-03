@@ -16,6 +16,7 @@ repos, activity/lifecycle enums, and lifecycle only ever a curated value or
 null (no curated file ⇒ no lifecycle).
 
 Usage: cargo install --path . && python3 scripts/validation/fleet_sweep.py
+(PODRAS_BIN=<path> sweeps that binary instead of the installed one.)
 Exits non-zero when any repo fails. Local checkouts expected under
 ~/para/areas/dev/gh/charly/<name>.
 """
@@ -25,6 +26,10 @@ import json, subprocess, sys, os, re, datetime, tomllib
 
 BASE = "/var/home/sasha/para/areas/dev/gh/charly"
 AS_OF = "2026-11-18"
+# Binary under test; defaults to the installed podras so a stale
+# ~/.cargo/bin/podras can never silently fail the lens checks — point
+# PODRAS_BIN at target/debug/podras to sweep HEAD instead.
+PODRAS_BIN = os.environ.get("PODRAS_BIN", "podras")
 REPOS = {
     "wai": "wai", "testaruda": "testaruda", "dont": "dont", "pretender": "pretender",
     "vampiro": "vampiro", "specodelic": "specodelic", "incitaciones": "incitaciones",
@@ -37,12 +42,12 @@ SOURCE_ORDER = ["beads", "git", "openspec", "whisper", "curation"]
 BOUNDS = {"focus": 1, "in_flight": 15, "blocked": 5, "next": 5, "parked": 5, "recent": 5}
 
 def run_brief(repo):
-    p = subprocess.run(["podras", "brief", "--json", "--as-of", AS_OF],
+    p = subprocess.run([PODRAS_BIN, "brief", "--json", "--as-of", AS_OF],
                        cwd=repo, capture_output=True, text=True, timeout=120)
     return p
 
 def run_capabilities(repo):
-    return subprocess.run(["podras", "capabilities", "--json", "--as-of", AS_OF],
+    return subprocess.run([PODRAS_BIN, "capabilities", "--json", "--as-of", AS_OF],
                           cwd=repo, capture_output=True, text=True, timeout=120)
 
 def git(repo, *args):

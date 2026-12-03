@@ -131,7 +131,7 @@ from `generated_at`.
 #### Scenario: capabilities_envelope_deterministic_bounded
 
 - **WHEN** `podras capabilities --json` runs on a fixture repository with 27 spec directories where the alphabetically last two would fire `orphan_delta` if retained, twice at the same `--as-of`
-- **THEN** exactly 25 entries survive sorted by id, `truncation.applied` is true with `omitted_count = 2`, no warning names a dropped id, the evidence row reflects the openspec source, the envelope reports `schema_version = "capabilities.v1"`, and the two runs are identical apart from `generated_at`
+- **THEN** exactly 25 entries survive sorted by id, `truncation.applied` is true with `truncation.omitted_counts.capabilities = 2`, no warning names a dropped id, the evidence row reflects the openspec source, the envelope reports `schema_version = "capabilities.v1"`, and the two runs are identical apart from `generated_at`
 - **VERIFIES** [[capabilities.v1.capabilities_envelope_deterministic_bounded]]
 
 #### Scenario: absent_curated_file_is_a_present_lens
@@ -143,8 +143,9 @@ from `generated_at`.
 ### Requirement: In-flight lists are bounded and deterministic
 
 Each capability entry's `in_flight` list SHALL be sorted by change id and
-bounded to 10, with the omission declared in that entry's truncation.
-Warnings SHALL be computed over the full in-flight set before the bound —
+bounded to 10, with `in_flight_total` declaring the full pre-bound count.
+Warnings SHALL be computed over the full
+in-flight set before the bound —
 `deprecated_capability_touched` SHALL fire when any in-flight delta exists,
 whether or not that delta's id survives the bound — and no warning SHALL
 name a dropped id. Identical inputs at the same `--as-of` SHALL produce

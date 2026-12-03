@@ -111,8 +111,11 @@ pub fn roadmap(
 /// [`crate::capabilities::render::CAPABILITIES_BOUND`] with a declared
 /// truncation, and warnings never name a dropped entry.
 ///
-/// Output precedence: `--schema` prints the JSON Schema; `--json` prints the
-/// genesis envelope; the narrative is the default. `--write` commits the
+/// The curated decision record is validated in every mode — `--schema`
+/// included — so a broken `.podras/capabilities.toml` fails the command
+/// before any output. Output precedence: `--schema` prints the JSON Schema;
+/// `--json` prints the genesis envelope; the narrative is the default.
+/// `--write` commits the
 /// `CAPABILITIES.md` / `CAPABILITIES.json` pair into `out_dir` (the repository
 /// root unless supplied) and prints their names instead of the narrative, or
 /// the envelope when `--json` is also set.
@@ -124,12 +127,15 @@ pub fn capabilities(
     schema: bool,
     out_dir: Option<&Path>,
 ) -> Result<()> {
+    let evaluation = as_of.unwrap_or_else(|| chrono::Utc::now().date_naive());
+    // Assemble validates the curated decision record, so a malformed
+    // `.podras/capabilities.toml` is a hard domain error in every mode —
+    // `--schema` included (decision 30: the error belongs to this command).
+    let lens = crate::capabilities::render::assemble(repo, evaluation)?;
     if schema {
         println!("{}", crate::capabilities::render::schema()?.trim_end());
         return Ok(());
     }
-    let evaluation = as_of.unwrap_or_else(|| chrono::Utc::now().date_naive());
-    let lens = crate::capabilities::render::assemble(repo, evaluation)?;
     let target = out_dir.unwrap_or(repo);
     if write {
         crate::write::write_capabilities_renders_to(target, &lens)?;

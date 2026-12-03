@@ -212,7 +212,7 @@ pub fn markdown(lens: &CapabilitiesLens) -> String {
             "- {} (requirements: {}; activity: {}; lifecycle: {})\n",
             entry.id,
             entry.requirement_count,
-            activity(entry.activity),
+            activity_label(entry.activity),
             lifecycle,
         ));
         if entry.in_flight_total == 0 {
@@ -245,7 +245,7 @@ pub fn markdown(lens: &CapabilitiesLens) -> String {
 }
 
 /// The rendered activity vocabulary.
-fn activity(activity: crate::capabilities::warnings::Activity) -> &'static str {
+fn activity_label(activity: crate::capabilities::warnings::Activity) -> &'static str {
     match activity {
         crate::capabilities::warnings::Activity::InFlight => "in-flight",
         crate::capabilities::warnings::Activity::Quiescent => "quiescent",

@@ -356,6 +356,24 @@ fn corrupted_curated_file_is_a_hard_error_and_writes_nothing() {
 }
 
 #[test]
+fn corrupted_curated_file_fails_schema_mode_too() {
+    let repo = TempRepo::new();
+    repo.write("openspec/specs/alerts/spec.md", "### Requirement: Route\n");
+    repo.write(".podras/capabilities.toml", "not toml at all [[");
+
+    let error =
+        podras::commands::capabilities(repo.root(), false, false, Some(as_of()), true, None)
+            .expect_err("--schema validates the curated decision record first");
+    match &error {
+        podras::error::Error::Domain { code, .. } => assert!(
+            *code == "capabilities_parse_error" || *code == "capabilities_invalid",
+            "the error names the curated file problem: {code}"
+        ),
+        other => panic!("expected a domain error, got {other:?}"),
+    }
+}
+
+#[test]
 fn narrative_renders_enums_and_constraints_only() {
     use capabilities_many_deltas::MANY_DELTA_CAPABILITY;
 

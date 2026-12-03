@@ -46,7 +46,7 @@ Render the capabilities lens: openspec-derived capability inventory, activity an
 | `--as-of <AS_OF>` | Pin the evaluation date (`YYYY-MM-DD`) |
 | `--out-dir <OUT_DIR>` | Directory for the render pair; requires `--write` |
 
-The entry list is bounded at 25 with a declared truncation; warnings never name a dropped entry. Exit-code semantics: advisory warnings exit 0 — a malformed `.podras/capabilities.toml` is the one hard domain error this command raises (`capabilities_parse_error` / `capabilities_invalid`), because a broken human decision record cannot be degraded into defaults. `--write` fully regenerates the pair; hand edits are overwritten, never merged.
+The entry list is bounded at 25; the truncation is the shared envelope shape (`truncation.applied` plus `truncation.omitted_counts`, here keyed `capabilities`), and warnings never name a dropped entry. Each entry's `in_flight` list is capped at 10 sorted change ids, with `in_flight_total` carrying the full pre-bound count as the declared omission; the evidence row is the openspec status only. Spec directories whose names are not slugs stay on the derived axis but can never be annotated — the curated grammar is slugs only. Exit-code semantics: advisory warnings exit 0 — a malformed `.podras/capabilities.toml` is the one hard domain error this command raises (`capabilities_parse_error` / `capabilities_invalid`), in every mode including `--schema`, because a broken human decision record cannot be degraded into defaults. `--write` fully regenerates the pair; hand edits are overwritten, never merged.
 
 ## `podras harvest`
 
