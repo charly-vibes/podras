@@ -34,6 +34,20 @@ Render the roadmap lens: identity, bets, and boundaries.
 
 Reads `.podras/roadmap.toml`; missing file is a hard error here (unlike `brief`).
 
+## `podras capabilities`
+
+Render the capabilities lens: openspec-derived capability inventory, activity and lifecycle, in-flight changes, and advisory warnings — enums and counts, never prose or verdicts.
+
+| Flag | Meaning |
+|---|---|
+| `--json` | Emit the typed JSON envelope (`capabilities.v1`) |
+| `--schema` | Emit the lens JSON Schema (2020-12 dialect) |
+| `--write` | Write `CAPABILITIES.md` and `CAPABILITIES.json` |
+| `--as-of <AS_OF>` | Pin the evaluation date (`YYYY-MM-DD`) |
+| `--out-dir <OUT_DIR>` | Directory for the render pair; requires `--write` |
+
+The entry list is bounded at 25 with a declared truncation; warnings never name a dropped entry. Exit-code semantics: advisory warnings exit 0 — a malformed `.podras/capabilities.toml` is the one hard domain error this command raises (`capabilities_parse_error` / `capabilities_invalid`), because a broken human decision record cannot be degraded into defaults. `--write` fully regenerates the pair; hand edits are overwritten, never merged.
+
 ## `podras harvest`
 
 Surface mismatch candidates without changing any state.

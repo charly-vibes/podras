@@ -332,3 +332,100 @@ fn drift_gate_uses_recorded_as_of() {
         "the gate reports the recorded evaluation date: {clean_text}"
     );
 }
+
+/// A fixture with one committed brief pair and a committed capabilities pair.
+fn capabilities_committed_repo() -> common::TempRepo {
+    let repo = common::TempRepo::new();
+    repo.curation("purpose_lite = \"caps drift fixture\"\n");
+    repo.write(
+        "openspec/specs/billing/spec.md",
+        "## Purpose\n\nBilling ledger.\n\n\
+         ### Requirement: Invoice\nSend invoices.\n",
+    );
+    repo.beads_jsonl(&[("fx-1", "first issue", "open")]);
+
+    let written = podras(&repo, &["capabilities", "--write"]);
+    assert!(
+        written.status.success(),
+        "capabilities --write must succeed: {}",
+        output_text(&written)
+    );
+    assert!(
+        repo.root().join("CAPABILITIES.md").exists()
+            && repo.root().join("CAPABILITIES.json").exists(),
+        "the capabilities pair is committed"
+    );
+    repo
+}
+
+#[test]
+fn drift_gate_covers_committed_capabilities_pair() {
+    let repo = capabilities_committed_repo();
+
+    // A committed pair that matches a fresh render passes.
+    let clean = run_gate(&repo);
+    assert!(
+        clean.status.success(),
+        "a fresh capabilities pair passes the gate: {}",
+        output_text(&clean)
+    );
+
+    // A hand edit to the committed markdown fails the gate, naming the file.
+    repo.write(
+        "CAPABILITIES.md",
+        &format!("{}\nHand-added drift.\n", repo.read("CAPABILITIES.md")),
+    );
+    let drifted = run_gate(&repo);
+    let drifted_text = output_text(&drifted);
+    assert!(
+        !drifted.status.success(),
+        "a hand-edited capabilities render must fail the gate: {drifted_text}"
+    );
+    assert!(
+        drifted_text.contains("CAPABILITIES.md"),
+        "the failed gate names the drifted artifact: {drifted_text}"
+    );
+
+    // Regenerating restores the pass.
+    let regenerated = podras(&repo, &["capabilities", "--write"]);
+    assert!(
+        regenerated.status.success(),
+        "regenerating must succeed: {}",
+        output_text(&regenerated)
+    );
+    let clean_again = run_gate(&repo);
+    assert!(
+        clean_again.status.success(),
+        "a regenerated pair passes the gate again: {}",
+        output_text(&clean_again)
+    );
+
+    // The gate never wrote a brief pair into this fixture.
+    assert!(
+        !repo.root().join("BRIEF.md").exists(),
+        "the gate never creates the brief pair"
+    );
+}
+
+#[test]
+fn drift_gate_passes_without_a_capabilities_pair() {
+    let repo = common::TempRepo::new();
+    repo.curation("purpose_lite = \"brief only fixture\"\n");
+    repo.beads_jsonl(&[("fx-1", "first issue", "open")]);
+    let written = podras(&repo, &["brief", "--write"]);
+    assert!(
+        written.status.success(),
+        "initial brief render must succeed"
+    );
+
+    let clean = run_gate(&repo);
+    assert!(
+        clean.status.success(),
+        "a repo with no committed capabilities pair passes unchanged: {}",
+        output_text(&clean)
+    );
+    assert!(
+        !repo.root().join("CAPABILITIES.md").exists(),
+        "the gate never creates the capabilities pair"
+    );
+}

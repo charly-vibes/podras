@@ -113,7 +113,9 @@ pub fn roadmap(
 ///
 /// Output precedence: `--schema` prints the JSON Schema; `--json` prints the
 /// genesis envelope; the narrative is the default. `--write` commits the
-/// `CAPABILITIES.md` / `CAPABILITIES.json` pair and is not implemented yet.
+/// `CAPABILITIES.md` / `CAPABILITIES.json` pair into `out_dir` (the repository
+/// root unless supplied) and prints their names instead of the narrative, or
+/// the envelope when `--json` is also set.
 pub fn capabilities(
     repo: &Path,
     json: bool,
@@ -122,13 +124,16 @@ pub fn capabilities(
     schema: bool,
     out_dir: Option<&Path>,
 ) -> Result<()> {
-    let _ = out_dir;
     if schema {
         println!("{}", crate::capabilities::render::schema()?.trim_end());
         return Ok(());
     }
     let evaluation = as_of.unwrap_or_else(|| chrono::Utc::now().date_naive());
     let lens = crate::capabilities::render::assemble(repo, evaluation)?;
+    let target = out_dir.unwrap_or(repo);
+    if write {
+        crate::write::write_capabilities_renders_to(target, &lens)?;
+    }
     if json {
         println!(
             "{}",
@@ -137,7 +142,12 @@ pub fn capabilities(
         return Ok(());
     }
     if write {
-        return Err(Error::NotYetImplemented("capabilities --write"));
+        return print_pair_written(
+            out_dir.is_some(),
+            target,
+            crate::capabilities::render::MARKDOWN_FILE,
+            crate::capabilities::render::JSON_FILE,
+        );
     }
     println!(
         "{}",

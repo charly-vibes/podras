@@ -3,6 +3,8 @@
 //! Responsibilities:
 //! - render and atomically write the committed brief artifacts as one pair;
 //! - write the roadmap lens pair (ROADMAP.md / ROADMAP.json) the same way;
+//! - write the capabilities lens pair (CAPABILITIES.md / CAPABILITIES.json) the
+//!   same way;
 //! - gate the whisper next-action line on curation `publish_whisper`;
 //! - never merge hand edits into regenerated output.
 //!
@@ -103,6 +105,44 @@ pub fn write_roadmap_renders_to(dir: &Path, brief: &Brief) -> Result<()> {
         &[
             (ROADMAP_MARKDOWN_FILE, markdown.as_str()),
             (ROADMAP_JSON_FILE, json.as_str()),
+        ],
+    )
+}
+
+/// Write `CAPABILITIES.md` and `CAPABILITIES.json` into an existing `dir`.
+///
+/// `CAPABILITIES.md` is the lens narrative only; `CAPABILITIES.json` is the
+/// capabilities envelope, so an agent reading the file also sees the wrapper.
+/// Both artifacts are pure functions of the lens, so regeneration is fully
+/// deterministic at a fixed evaluation date apart from the genesis wrapper's
+/// `generated_at`. The directory is never created, and staging plus rename
+/// semantics are the pair writer's, so a failed write leaves both targets
+/// untouched. A missing or non-directory target is a hard error.
+pub fn write_capabilities_renders_to(
+    dir: &Path,
+    lens: &crate::capabilities::render::CapabilitiesLens,
+) -> Result<()> {
+    if !dir.is_dir() {
+        return Err(Error::Io(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!(
+                "cannot write renders: {} is not an existing directory",
+                dir.display()
+            ),
+        )));
+    }
+
+    let markdown = crate::capabilities::render::markdown(lens);
+    let json = crate::capabilities::render::to_json(lens)?;
+
+    write_pair(
+        dir,
+        &[
+            (
+                crate::capabilities::render::MARKDOWN_FILE,
+                markdown.as_str(),
+            ),
+            (crate::capabilities::render::JSON_FILE, json.as_str()),
         ],
     )
 }

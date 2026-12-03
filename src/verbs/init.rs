@@ -71,6 +71,7 @@ const BLOCK_CONTENT: &str = "\n## podras
 - Never hand-edit committed renders; regenerate them with `podras brief --write`.
 - Roadmap `later`/`shaping`/`deferred` items are not requirements; no-gos are hard constraints.
 - Never edit `.podras/roadmap.toml`; admission, deferral and kill are human decisions.
+- `.podras/capabilities.toml` is a human decision record; agents read the lens, never edit it.
 ";
 
 /// Initialize podras state for the repository.

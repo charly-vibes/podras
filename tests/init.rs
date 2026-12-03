@@ -12,6 +12,7 @@
 mod common;
 
 use assert_cmd::Command;
+use predicates::prelude::*;
 
 const PODRAS_START: &str = "<!-- PODRAS:START -->";
 const PODRAS_END: &str = "<!-- PODRAS:END -->";
@@ -223,5 +224,29 @@ fn existing_agents_content_and_other_blocks_are_preserved() {
         repo.read("AGENTS.md"),
         first,
         "a repeat run leaves a file with other blocks byte-identical"
+    );
+}
+
+#[test]
+fn init_adds_capabilities_decision_record_line_idempotently() {
+    let repo = common::TempRepo::new();
+
+    init(&repo).success();
+    let first = repo.read("AGENTS.md");
+    assert!(
+        first.contains(
+            "`.podras/capabilities.toml` is a human decision record; \
+             agents read the lens, never edit it."
+        ),
+        "the managed block carries the capabilities decision-record line: {first}"
+    );
+
+    init(&repo)
+        .success()
+        .stdout(predicates::str::contains("already initialized"));
+    assert_eq!(
+        repo.read("AGENTS.md"),
+        first,
+        "a second init is byte-identical to the first"
     );
 }

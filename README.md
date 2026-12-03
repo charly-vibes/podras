@@ -52,6 +52,7 @@ podras brief --json
 |---|---|---|
 | `podras brief` | Renders the status brief; `--json` emits the typed envelope; `--write` commits `BRIEF.md` + `BRIEF.json` | Coming back cold; orienting an agent |
 | `podras roadmap` | Renders the roadmap lens read-only from `.podras/roadmap.toml` (identity, bets, no-gos); `--write` emits `ROADMAP.md`/`ROADMAP.json` | Reviewing or sharing the why-lens |
+| `podras capabilities` | Renders the capabilities lens (openspec inventory, activity, warnings); `--write` commits `CAPABILITIES.md` + `CAPABILITIES.json`; malformed `.podras/capabilities.toml` is a hard error here | Reviewing what the system can do and what's in flight |
 | `podras focus <ID>` | Records the one curated focus item | Declaring what you're committed to now |
 | `podras park --reason <REASON> --resurface <DATE\|event:<name>> <ID>` | Parks an item until a resurface trigger | Deliberately deferring work |
 | `podras harvest` | Surfaces mismatch candidates without changing any state | Deciding what curation needs updating |
