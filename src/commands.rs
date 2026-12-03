@@ -102,6 +102,50 @@ pub fn roadmap(
     Ok(())
 }
 
+/// Render the capabilities lens for the repository.
+///
+/// The lens is read-only: the openspec evidence row degrades to a `missing`
+/// row when the store is absent, but the curated `.podras/capabilities.toml`
+/// is a human decision record, so a file that fails to load is a hard domain
+/// error here. The entry list is bounded at
+/// [`crate::capabilities::render::CAPABILITIES_BOUND`] with a declared
+/// truncation, and warnings never name a dropped entry.
+///
+/// Output precedence: `--schema` prints the JSON Schema; `--json` prints the
+/// genesis envelope; the narrative is the default. `--write` commits the
+/// `CAPABILITIES.md` / `CAPABILITIES.json` pair and is not implemented yet.
+pub fn capabilities(
+    repo: &Path,
+    json: bool,
+    write: bool,
+    as_of: Option<NaiveDate>,
+    schema: bool,
+    out_dir: Option<&Path>,
+) -> Result<()> {
+    let _ = out_dir;
+    if schema {
+        println!("{}", crate::capabilities::render::schema()?.trim_end());
+        return Ok(());
+    }
+    let evaluation = as_of.unwrap_or_else(|| chrono::Utc::now().date_naive());
+    let lens = crate::capabilities::render::assemble(repo, evaluation)?;
+    if json {
+        println!(
+            "{}",
+            crate::capabilities::render::to_json(&lens)?.trim_end()
+        );
+        return Ok(());
+    }
+    if write {
+        return Err(Error::NotYetImplemented("capabilities --write"));
+    }
+    println!(
+        "{}",
+        crate::capabilities::render::markdown(&lens).trim_end()
+    );
+    Ok(())
+}
+
 /// Assemble the brief, attaching the roadmap lens when its file loads.
 ///
 /// An absent file means the brief carries no `roadmap` object at all; a

@@ -39,6 +39,8 @@ enum Command {
     Brief(BriefArgs),
     /// Render the roadmap lens: identity, bets, and boundaries.
     Roadmap(RoadmapArgs),
+    /// Render the capabilities lens: derived inventory joined with curated state.
+    Capabilities(CapabilitiesArgs),
     /// Surface mismatch candidates without changing any state.
     Harvest(HarvestArgs),
     /// Select the curated focus item.
@@ -116,6 +118,25 @@ struct RoadmapArgs {
     /// Pin the evaluation date (YYYY-MM-DD).
     #[arg(long, value_parser = clap::value_parser!(chrono::NaiveDate))]
     as_of: Option<chrono::NaiveDate>,
+    /// Directory for the render pair; requires `--write`.
+    #[arg(long, requires = "write")]
+    out_dir: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+struct CapabilitiesArgs {
+    /// Emit the typed JSON envelope.
+    #[arg(long)]
+    json: bool,
+    /// Write CAPABILITIES.md and CAPABILITIES.json.
+    #[arg(long)]
+    write: bool,
+    /// Pin the evaluation date (YYYY-MM-DD).
+    #[arg(long, value_parser = clap::value_parser!(chrono::NaiveDate))]
+    as_of: Option<chrono::NaiveDate>,
+    /// Emit the capabilities JSON Schema (2020-12).
+    #[arg(long)]
+    schema: bool,
     /// Directory for the render pair; requires `--write`.
     #[arg(long, requires = "write")]
     out_dir: Option<PathBuf>,
@@ -270,6 +291,18 @@ fn run(cli: Cli) -> miette::Result<()> {
                 args.json,
                 args.write,
                 args.as_of,
+                args.out_dir.as_deref(),
+            )
+            .map_err(into_report)
+        }
+        Command::Capabilities(args) => {
+            let repo = repository()?;
+            podras::commands::capabilities(
+                &repo,
+                args.json,
+                args.write,
+                args.as_of,
+                args.schema,
                 args.out_dir.as_deref(),
             )
             .map_err(into_report)
