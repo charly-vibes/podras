@@ -447,6 +447,7 @@ pub fn config(repo: &Path, format: OutputFormat, verbosity: Verbosity) -> Result
                 .collect();
             print_genesis_envelope(genesis::envelope::Envelope::success(
                 env!("CARGO_PKG_VERSION"),
+                env!("CARGO_PKG_VERSION"),
                 genesis::envelope::EnvelopeKind::Ok,
                 &report,
                 warnings,
@@ -489,6 +490,7 @@ pub fn feedback(
     let data = crate::feedback::run(repo, kind, title, dry_run, from_last_error)?;
     match format {
         OutputFormat::Json => print_genesis_envelope(genesis::envelope::Envelope::success(
+            env!("CARGO_PKG_VERSION"),
             env!("CARGO_PKG_VERSION"),
             genesis::envelope::EnvelopeKind::Ok,
             &data,

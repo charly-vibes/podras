@@ -25,6 +25,7 @@ const JSON_SCHEMA_2020_12: &str = "https://json-schema.org/draft/2020-12/schema"
 pub fn envelope(brief: &Brief) -> Result<Envelope<Brief>> {
     Ok(Envelope::success(
         env!("CARGO_PKG_VERSION"),
+        env!("CARGO_PKG_VERSION"),
         EnvelopeKind::Ok,
         brief.clone(),
         Vec::new(),

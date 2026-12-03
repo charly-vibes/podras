@@ -49,6 +49,7 @@ fn render_group(out: &mut String, harvest: &Harvest, kind: CandidateKind) -> boo
 pub fn to_json(harvest: &Harvest) -> Result<String> {
     let envelope = Envelope::success(
         env!("CARGO_PKG_VERSION"),
+        env!("CARGO_PKG_VERSION"),
         EnvelopeKind::Ok,
         harvest.clone(),
         Vec::new(),

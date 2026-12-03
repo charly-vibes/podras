@@ -149,7 +149,7 @@ fn inject_agents_block(repo: &Path) -> Result<Option<InjectResult>> {
 fn injector() -> BlockInjector {
     let mut registry = BlockRegistry::new();
     registry.register(BlockDef::new(BLOCK_NAME));
-    BlockInjector::new(registry).with_provenance("podras")
+    BlockInjector::new(registry).with_provenance("podras", env!("CARGO_PKG_VERSION"))
 }
 
 /// Human-readable action line for an injection result.

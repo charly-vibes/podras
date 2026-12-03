@@ -135,6 +135,7 @@ pub fn assemble(repo: &Path, as_of: NaiveDate) -> crate::error::Result<Capabilit
 pub fn envelope(lens: &CapabilitiesLens) -> crate::error::Result<Envelope<CapabilitiesLens>> {
     Ok(Envelope::success(
         env!("CARGO_PKG_VERSION"),
+        env!("CARGO_PKG_VERSION"),
         EnvelopeKind::Ok,
         lens.clone(),
         Vec::new(),

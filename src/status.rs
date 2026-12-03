@@ -136,6 +136,7 @@ impl StatusReport {
             })
             .collect();
         genesis::envelope::Envelope::success(
+            env!("CARGO_PKG_VERSION"),
             cli_version,
             genesis::envelope::EnvelopeKind::Ok,
             self,
