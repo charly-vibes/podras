@@ -304,7 +304,13 @@ runs the installed binary over the 18 registered fleet repos (the script's
 and checks each brief against ground truth — exit 0, envelope contract,
 determinism, `head_sha` vs git, declared bounds, health layering, curation
 authority, and beads truth (closed beads never render, `next` never leaks
-curated ids). 2026-11-18 baseline: 18/18 repos pass.
+curated ids) — plus the capabilities lens: exit 0 with a `capabilities.v1`
+envelope, an empty inventory that still passes on repos without `openspec/`,
+activity/lifecycle within their enums, and a lifecycle that is only ever a
+curated value or null (no curated file ⇒ no lifecycle, never inferred from
+the tree). 2026-11-18 baseline: 18/18 repos pass; 2026-12-03 with the
+capabilities lens checks included: 18/18 pass (two repos at the 25-entry
+bound, two openspec-less repos empty).
 
 ## Resolved decisions — capabilities lens (2026-12-02, change add-capabilities-lens)
 

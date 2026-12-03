@@ -10,7 +10,10 @@ identical beyond generated_at) · head_sha vs git · declared bounds · health
 layering (green requires basis=human) · curation authority (focus/parked only
 from curation.toml, expired parks in needs_retriage) · beads truth (queues
 never render closed beads, next never leaks curated ids, missing export warns).
-`in_flight` is bounded to 15 (brief.v1 bounded_defaults).
+`in_flight` is bounded to 15 (brief.v1 bounded_defaults). Capabilities lens:
+exit 0 with a capabilities.v1 envelope, empty inventory on openspec-less
+repos, activity/lifecycle enums, and lifecycle only ever a curated value or
+null (no curated file ⇒ no lifecycle).
 
 Usage: cargo install --path . && python3 scripts/validation/fleet_sweep.py
 Exits non-zero when any repo fails. Local checkouts expected under
@@ -37,6 +40,10 @@ def run_brief(repo):
     p = subprocess.run(["podras", "brief", "--json", "--as-of", AS_OF],
                        cwd=repo, capture_output=True, text=True, timeout=120)
     return p
+
+def run_capabilities(repo):
+    return subprocess.run(["podras", "capabilities", "--json", "--as-of", AS_OF],
+                          cwd=repo, capture_output=True, text=True, timeout=120)
 
 def git(repo, *args):
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True).stdout.strip()
@@ -159,10 +166,43 @@ def check(repo_name, repo):
         if "beads_missing" not in codes:
             fails.append(f"missing beads export without beads_missing warning (have {codes})")
 
+    # capabilities lens: standalone envelope, never a brief dependency
+    caps, cd = [], {}
+    pc = run_capabilities(repo)
+    if pc.returncode != 0:
+        fails.append(f"capabilities exit={pc.returncode}: {pc.stderr.strip()[:200]}")
+    else:
+        try:
+            cenv = json.loads(pc.stdout)
+        except Exception as e:
+            cenv = {}
+            fails.append(f"capabilities stdout is not JSON: {e}")
+        cd = cenv.get("data", {})
+        if not cenv.get("ok"): fails.append("capabilities envelope ok != true")
+        if cd.get("schema_version") != "capabilities.v1":
+            fails.append(f"capabilities schema_version {cd.get('schema_version')} != capabilities.v1")
+        caps = cd.get("capabilities", [])
+        # an openspec-less repo renders an empty inventory and still passes
+        if not os.path.isdir(os.path.join(repo, "openspec")) and caps != []:
+            fails.append(f"openspec-less repo renders {len(caps)} capability entries != []")
+        if len(caps) > 25: fails.append(f"capabilities has {len(caps)} > bound 25")
+        for entry in caps:
+            if entry.get("activity") not in ("in-flight", "quiescent"):
+                fails.append(f"capability {entry.get('id')} activity {entry.get('activity')} not in enum")
+            # lifecycle is curated or null, never manufactured from the tree
+            if entry.get("lifecycle_status") is not None and \
+               entry.get("lifecycle_status") not in ("experimental", "stable", "deprecated"):
+                fails.append(f"capability {entry.get('id')} lifecycle {entry.get('lifecycle_status')} not in enum")
+        if not os.path.exists(os.path.join(repo, ".podras/capabilities.toml")):
+            inferred = [e["id"] for e in caps if e.get("lifecycle_status") is not None]
+            if inferred:
+                fails.append(f"lifecycle without a curated file: {inferred}")
+
     notes.append(f"health={h.get('status')}/{h.get('basis')} signals={len(h.get('signals', []))} "
                  f"warnings={len(d.get('warnings', []))} beads={len(bead_status)} "
                  f"in_flight={len(d.get('in_flight', []))} next={len(d.get('next', []))} "
-                 f"blocked={len(d.get('blocked', []))} parked={len(parked_ids)} focus={len(focus_ids)}")
+                 f"blocked={len(d.get('blocked', []))} parked={len(parked_ids)} focus={len(focus_ids)} "
+                 f"caps={len(caps)} caps_warnings={len(cd.get('warnings', [])) if pc.returncode == 0 else '-'}")
     return fails, notes
 
 results = {}
