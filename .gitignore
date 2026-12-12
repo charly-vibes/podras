@@ -23,3 +23,9 @@
 
 # OpenSpec spec copies are CI build artifacts (docs.yml copies them at build time)
 docs/src/specs/
+
+# tool data dirs (managed by `ddl init --gates`)
+
+# ddl: tracked beads export negates the global ignore (DDL-9kz.2)
+!.beads/
+.beads/embeddeddolt/

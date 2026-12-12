@@ -254,4 +254,38 @@ context before starting research or creating tickets.
 
 > **Before research or ticket creation**: always run `wai search "<topic>"` to
 > check for known patterns. Do not rediscover what is already documented.
+
+
+<!-- provenance: generator=wai version=0.13.0 source=WAI:REFLECT:REF sha=73879972 -->
 <!-- WAI:REFLECT:REF:END -->
+<!-- SESSION-PROTOCOL:START -->
+
+## Session-close protocol (every harness, every session)
+
+A work session is NOT complete when the edits are done — it is complete
+when the tracker and git reflect it. Close out with this ritual:
+
+1. File issues for remaining work: `bd create <title>` (bd owns issue
+   lifecycle; do not leave follow-ups in chat or TODO comments).
+2. Run the quality gates: `just ci` (tests/linters/build; red -> green
+   before you commit).
+3. Close finished work with evidence: `bd close <id> -r "<what shipped,
+   how verified>"`.
+4. Export the tracker (git is the sync mechanism; the global gitignore
+   excludes `.beads/`, hence the forced add):
+   `bd export -o .beads/issues.jsonl && git add -f .beads/issues.jsonl && git commit`
+5. `git pull --rebase` then `git push`. Work is NOT complete until the
+   push succeeds; never say "ready to push when you are" — push.
+6. `wai close` so the next session can resume cleanly.
+
+<!-- SESSION-PROTOCOL:END -->
+<!-- BEADS-SEMANTICS:START -->
+
+## Beads storage semantics
+
+- The live bd database is per-machine — it is never committed.
+- `.beads/issues.jsonl` is the committed export, an output of `bd export`.
+- Git is the sync mechanism: commit and pull/push the export like any
+  tracked file. There is no dolt remote and no `bd dolt push`/`bd dolt pull`.
+
+<!-- BEADS-SEMANTICS:END -->
