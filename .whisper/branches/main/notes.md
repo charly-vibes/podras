@@ -469,3 +469,29 @@ Next: pick a thread — podras-ite (bd export double-encodes metadata.files as J
   Constraints worth keeping: drift gate in CI means every version bump MUST regenerate committed renders with a binary rebuilt AFTER the bump — target/debug can be stale (bit twice: cli_version drift shipped to CI twice before caught). Invariant/no-go admission stays human-edit only.
   
   Validation: just ci green locally; CI run 46696288876 success (all steps incl. drift gate). Unknowns: none.
+- 2026-12-03T09:53:10Z [id:1e19327b6f5fe3e4db29b1adba57d6a101cd9c7c070fb56057cdd54e069364bf] (#resume-podras-ggz) Format: 1
+  Timestamp: 2026-12-03T09:53:10Z
+  Repo: charly-vibes/podras (/var/home/sasha/para/areas/dev/gh/charly/podras)
+  Branch: main
+  HEAD: 5ccadb47 (docs(openspec): add-capabilities-lens — capabilities lens proposal)
+  Session: omp interactive session, podras cwd, 2026-12-02 -> 03
+  Task: implement add-capabilities-lens (capabilities-v1) — third read-only lens
+  Previous entry: none
+  
+  Objective: ship the capabilities lens per openspec/changes/add-capabilities-lens/ (proposal + design + tasks + delta spec, committed at 5ccadb47, openspec validate --strict green).
+  
+  Phase: commit — proposal approved and committed; implementation NOT started.
+  
+  Current state:
+  - Tickets (issue-reviewed + remediated: files/lane=afk/complexity/estimates/base_commit=5ccadb47/Meters set): epic podras-ggz; chain podras-7l9 (T1 inventory reader) + podras-2zc (T2 curated capabilities.toml) READY -> podras-0ge (T3 join/warnings) -> podras-xvj (T4 envelope/render/schema) -> podras-gho (T5 render/drift/init/docs) -> podras-r91 (T6 validation/fleet sweep). bd note mirrored on podras-ggz.
+  - Investigation closed: dossier project-orientation-questions synthesized (pinky 2dbf6de/4d1e193/b46f573); kill experiment 1 verdict SHRINK — informal markers 21.6% of 213 sampled specs (0% structured), two commands derive id/in-flight/age. Corpus v2 + classifier persisted in ryan (b21c9d56 et al.); catitas prompt scaffolded, fired once (job 4370193b, 10/16 providers).
+  
+  Exact next action: bd update podras-7l9 --claim; write the T1 red test first (tasks.md 1.1, including the >=15-deltas fixture asserting the in-flight bound of 10).
+  
+  Decisions/constraints: lens claims the staleness-honest JOIN, never enumeration (ADR tools own status vocabulary; Backstage is org-scale prior art). Curated lifecycle optional-null, NEVER manufactured. in_flight bound 10 id-sorted, omission declared; warnings advisory, exit 0, computed pre-bound; never in health.signals. Entries bound 25; --as-of byte-identical; brief envelope stays capability-free. Agents never edit .podras/*; roadmap human-only; TDD red->green->refactor; deterministic-envelope invariant. Design decisions 27-33 in docs/design.md.
+  
+  Authorization limits: pushes NOT authorized — local commits await explicit go: podras 5ccadb47; pinky 4d1e193, 2dbf6de, b46f573; ryan a9afb53b, b21c9d56, f17d9737, 64680dcd, 6efee2b6; catitas ca680f2. Post-ship value experiments (5-dev pilot, 2-week dogfood; control arm openspec+git+ADR, never bare grep) are dossier-owned, not implementation scope.
+  
+  Validation: openspec validate add-capabilities-lens --strict = valid (post-fix). Full cargo suite not run (no code yet).
+  
+  Unresolved: kill experiments 2-3 open; dossier open questions (agent-audience corpus, lens recall, vocabulary alignment, bilingual rules, cold-start segmentation, release-readiness family, currency/notification). TypeSafe pass-2 findings closed (FP 0%, CORR-002 gate-verified).

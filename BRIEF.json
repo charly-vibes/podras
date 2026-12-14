@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-14T21:01:29.887587292Z",
+    "generated_at": "2026-12-14T21:18:53.156047659Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-14T20:57:58Z",
+        "observed_at": "2026-12-14T21:01:49Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -79,6 +79,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "853c149dbd15ca3e0bd411ea48894af1794fce3a",
+        "committed_at": "2026-12-14T21:01:49Z",
+        "subject": "chore(release): podras 0.5.0",
+        "outcome": null
+      },
+      {
         "sha": "6c432465dc861124969095ff1912f1d2b1cde615",
         "committed_at": "2026-12-14T20:57:58Z",
         "subject": "chore(gates): renders from the post-close export (export before render)",
@@ -101,12 +107,6 @@
         "committed_at": "2026-12-14T20:53:47Z",
         "subject": "chore(bd): ticket main.rs file-gate overflow from gate dispatch growth",
         "outcome": null
-      },
-      {
-        "sha": "884e09eb6954e167da30a0b79b1a4926f7fe432d",
-        "committed_at": "2026-12-14T20:53:04Z",
-        "subject": "fix(review): land all nine rule-of-5 findings",
-        "outcome": null
       }
     ],
     "health": {
@@ -128,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 129
+        "recent": 130
       }
     },
-    "head_sha": "6c432465dc861124969095ff1912f1d2b1cde615",
-    "source_hash": "0967cd3dfffdace2a7738b5dd8a4212b3ee5e0b932437cef03469b62d797b51d",
+    "head_sha": "853c149dbd15ca3e0bd411ea48894af1794fce3a",
+    "source_hash": "131b99455f24a2cc241027207dd4c71915be15a353f3f6b4eb1722d98eecacd6",
     "warnings": [],
     "roadmap": {
       "identity": {
