@@ -429,3 +429,294 @@ fn drift_gate_passes_without_a_capabilities_pair() {
         "the gate never creates the capabilities pair"
     );
 }
+
+/// Run `podras brief --check` inside a repository with an optional positional
+/// date and an optional `PODRAS_DRIFT_AS_OF`.
+fn run_check(root: &Path, args: &[&str], env_as_of: Option<&str>) -> Output {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_podras"));
+    command
+        .args(["brief", "--check"])
+        .args(args)
+        .current_dir(root)
+        .env("HOME", root)
+        .env_remove("PODRAS_DRIFT_AS_OF");
+    if let Some(as_of) = env_as_of {
+        command.env("PODRAS_DRIFT_AS_OF", as_of);
+    }
+    command.output().expect("run podras brief --check")
+}
+
+#[test]
+fn check_noop_without_renders() {
+    let repo = common::TempRepo::new();
+    repo.curation("purpose_lite = \"check noop fixture\"\n");
+    repo.beads_jsonl(&[("fx-1", "first issue", "open")]);
+
+    let before = repo.git(&["status", "--porcelain"]);
+    let clean = run_check(repo.root(), &[], None);
+    assert!(
+        clean.status.success(),
+        "a repository with no committed renders passes: {}",
+        output_text(&clean)
+    );
+    assert!(
+        clean.stdout.is_empty(),
+        "the check keeps stdout empty on success: {}",
+        output_text(&clean)
+    );
+    assert!(
+        !repo.root().join("BRIEF.md").exists() && !repo.root().join("BRIEF.json").exists(),
+        "the check never creates renders"
+    );
+    assert_eq!(
+        repo.git(&["status", "--porcelain"]),
+        before,
+        "the check never writes the tree"
+    );
+
+    // A half-present pair is a usage error, not a match.
+    repo.write("BRIEF.md", "# hand-written brief\n");
+    let partial = run_check(repo.root(), &[], None);
+    assert_eq!(
+        partial.status.code(),
+        Some(2),
+        "only BRIEF.md committed must exit 2: {}",
+        output_text(&partial)
+    );
+    assert!(
+        output_text(&partial).contains("BRIEF.md"),
+        "the usage error names the artifact: {}",
+        output_text(&partial)
+    );
+
+    // Flag misuse is a clap usage error (exit 2): --check conflicts with --json.
+    let misuse = podras(&repo, &["brief", "--check", "--json"]);
+    assert_eq!(
+        misuse.status.code(),
+        Some(2),
+        "--check must reject --json: {}",
+        output_text(&misuse)
+    );
+}
+
+#[test]
+fn check_detects_stale_render() {
+    let repo = common::TempRepo::new();
+    repo.curation("purpose_lite = \"check drift fixture\"\n");
+    repo.beads_jsonl(&[("fx-1", "first issue", "open")]);
+
+    let written = podras(&repo, &["brief", "--write"]);
+    assert!(
+        written.status.success(),
+        "initial render must be written: {}",
+        output_text(&written)
+    );
+    let committed_markdown = repo.read("BRIEF.md");
+    let committed_json = repo.read("BRIEF.json");
+
+    let clean = run_check(repo.root(), &[], None);
+    assert!(
+        clean.status.success(),
+        "a freshly written render passes the check: {}",
+        output_text(&clean)
+    );
+    assert!(
+        clean.stdout.is_empty(),
+        "the check keeps stdout empty on success: {}",
+        output_text(&clean)
+    );
+    assert_eq!(repo.read("BRIEF.md"), committed_markdown);
+    assert_eq!(repo.read("BRIEF.json"), committed_json);
+
+    // A committed source change without a re-render must fail the check.
+    repo.beads_jsonl(&[
+        ("fx-1", "first issue", "open"),
+        ("fx-2", "second issue", "open"),
+    ]);
+    repo.commit("add a second tracker issue");
+
+    let stale = run_check(repo.root(), &[], None);
+    let stale_text = output_text(&stale);
+    assert!(
+        !stale.status.success(),
+        "a stale render must fail the check: {stale_text}"
+    );
+    assert!(
+        stale_text.contains("BRIEF.json") && stale_text.contains("BRIEF.md"),
+        "the failed check names the divergent artifacts: {stale_text}"
+    );
+    assert_eq!(
+        repo.read("BRIEF.md"),
+        committed_markdown,
+        "a failing check still never rewrites BRIEF.md"
+    );
+    assert_eq!(
+        repo.read("BRIEF.json"),
+        committed_json,
+        "a failing check still never rewrites BRIEF.json"
+    );
+
+    // Re-rendering at the committed evaluation clock restores a clean pass.
+    let as_of = committed_as_of(&repo);
+    let rewritten = podras(&repo, &["brief", "--write", "--as-of", &as_of]);
+    assert!(
+        rewritten.status.success(),
+        "re-rendering must succeed: {}",
+        output_text(&rewritten)
+    );
+    let clean_again = run_check(repo.root(), &[], None);
+    assert!(
+        clean_again.status.success(),
+        "a re-rendered pair passes again: {}",
+        output_text(&clean_again)
+    );
+}
+
+#[test]
+fn check_explicit_date_wins() {
+    let repo = common::TempRepo::new();
+    repo.curation("purpose_lite = \"check date fixture\"\n");
+    repo.beads_jsonl(&[("fx-1", "first issue", "open")]);
+
+    let written = podras(&repo, &["brief", "--write", "--as-of", "2026-11-01"]);
+    assert!(
+        written.status.success(),
+        "the pinned render must be written: {}",
+        output_text(&written)
+    );
+
+    // PODRAS_DRIFT_AS_OF overrides the render's recorded as_of: the reported
+    // evaluation date is the env date, never the recorded one.
+    let env_run = run_check(repo.root(), &[], Some("2026-12-01"));
+    let env_text = output_text(&env_run);
+    assert!(
+        env_text.contains("at 2026-12-01"),
+        "the env date overrides the recorded as_of: {env_text}"
+    );
+    assert!(
+        !env_text.contains("at 2026-11-01"),
+        "the recorded as_of must not be used when the env date is set: {env_text}"
+    );
+
+    // The explicit argument overrides PODRAS_DRIFT_AS_OF.
+    let explicit = run_check(repo.root(), &["2026-11-15"], Some("2026-12-01"));
+    let explicit_text = output_text(&explicit);
+    assert!(
+        explicit_text.contains("at 2026-11-15"),
+        "the explicit date wins over the env date: {explicit_text}"
+    );
+    assert!(
+        !explicit_text.contains("at 2026-12-01") && !explicit_text.contains("at 2026-11-01"),
+        "neither the env date nor the recorded as_of may be used: {explicit_text}"
+    );
+}
+
+#[test]
+fn check_generated_at_fallback() {
+    let repo = common::TempRepo::new();
+    repo.curation("purpose_lite = \"check fallback fixture\"\n");
+    repo.beads_jsonl(&[("fx-1", "first issue", "open")]);
+
+    let written = podras(&repo, &["brief", "--write"]);
+    assert!(
+        written.status.success(),
+        "initial render must be written: {}",
+        output_text(&written)
+    );
+    let committed_markdown = repo.read("BRIEF.md");
+
+    // Strip the recorded as_of, simulating renders written before as_of was
+    // recorded: the date prefix of generated_at becomes the evaluation clock.
+    let mut envelope: Value =
+        serde_json::from_str(repo.read("BRIEF.json").trim()).expect("BRIEF.json is an envelope");
+    envelope["data"]
+        .as_object_mut()
+        .expect("data is an object")
+        .remove("as_of");
+    repo.write(
+        "BRIEF.json",
+        &format!(
+            "{}\n",
+            serde_json::to_string_pretty(&envelope).expect("re-serialize envelope")
+        ),
+    );
+
+    let clean = run_check(repo.root(), &[], None);
+    assert!(
+        clean.status.success(),
+        "the generated_at date prefix must resolve the evaluation date: {}",
+        output_text(&clean)
+    );
+    assert_eq!(
+        repo.read("BRIEF.md"),
+        committed_markdown,
+        "the fallback check never rewrites BRIEF.md"
+    );
+
+    // With no resolvable clock at all, the gate is a usage error.
+    envelope["data"]
+        .as_object_mut()
+        .expect("data is an object")
+        .remove("generated_at");
+    repo.write(
+        "BRIEF.json",
+        &format!(
+            "{}\n",
+            serde_json::to_string_pretty(&envelope).expect("re-serialize envelope")
+        ),
+    );
+    let missing = run_check(repo.root(), &[], None);
+    assert_eq!(
+        missing.status.code(),
+        Some(2),
+        "no recorded or explicit evaluation date must exit 2: {}",
+        output_text(&missing)
+    );
+}
+
+#[test]
+fn check_ignores_clone_local_provenance() {
+    let repo = clone_fixture();
+    commit_render_at_recorded_clock(&repo);
+
+    let clone = tempfile::tempdir().expect("create clone directory");
+    copy_tree(repo.root(), clone.path());
+    let committed_markdown =
+        std::fs::read_to_string(clone.path().join("BRIEF.md")).expect("the clone carries BRIEF.md");
+    let committed_json = std::fs::read_to_string(clone.path().join("BRIEF.json"))
+        .expect("the clone carries BRIEF.json");
+
+    let clean = run_check(clone.path(), &[], None);
+    assert!(
+        clean.status.success(),
+        "clone-local mtimes and paths are not content drift: {}",
+        output_text(&clean)
+    );
+    assert!(
+        clean.stdout.is_empty(),
+        "the check keeps stdout empty on success: {}",
+        output_text(&clean)
+    );
+    assert_eq!(
+        std::fs::read_to_string(clone.path().join("BRIEF.md")).expect("read clone BRIEF.md"),
+        committed_markdown,
+        "the check never rewrites the clone's BRIEF.md"
+    );
+    assert_eq!(
+        std::fs::read_to_string(clone.path().join("BRIEF.json")).expect("read clone BRIEF.json"),
+        committed_json,
+        "the check never rewrites the clone's BRIEF.json"
+    );
+
+    append_tracker_issue(clone.path());
+    let stale = run_check(clone.path(), &[], None);
+    let stale_text = output_text(&stale);
+    assert!(
+        !stale.status.success(),
+        "content drift in a clone must fail the check: {stale_text}"
+    );
+    assert!(
+        stale_text.contains("BRIEF.json"),
+        "the failed check names the divergent JSON render: {stale_text}"
+    );
+}

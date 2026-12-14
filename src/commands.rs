@@ -50,6 +50,395 @@ pub fn brief(
     emit_brief(repo, &brief, reentry, json, write, out_dir)
 }
 
+/// The stderr prefix every drift-gate diagnostic carries.
+pub const BRIEF_DRIFT_PREFIX: &str = "brief-drift:";
+
+/// Exit code of `podras brief --check` when every committed render matches.
+pub const DRIFT_MATCH: u8 = 0;
+
+/// Exit code of `podras brief --check` when an artifact drifted from a fresh
+/// render; stderr names the divergent artifact.
+pub const DRIFT_DETECTED: u8 = 1;
+
+/// Exit code of `podras brief --check` on usage or dependency errors.
+pub const DRIFT_USAGE: u8 = 2;
+
+/// Verify committed renders against a fresh regeneration (`podras brief
+/// --check`).
+///
+/// The drift gate: exit 0 when every committed render matches a regeneration
+/// at its evaluation date, 1 when an artifact drifted (named on stderr), 2 on
+/// usage or dependency errors. The evaluation date resolves per render:
+/// explicit argument, then `PODRAS_DRIFT_AS_OF`, then the render's recorded
+/// `as_of` (falling back to the date prefix of `generated_at` for renders
+/// written before `as_of` was recorded). Volatile fields (wall-clock stamps,
+/// the content hash, git recency) and clone-local provenance (curation mtime,
+/// per-source observation stamps, absolute-path details) are normalized away,
+/// so the gate compares content, never freshness or recency. The check never
+/// writes the working tree: regeneration lands in a temporary directory that
+/// is always removed, and stdout stays empty on success so gates compose in
+/// hooks.
+pub fn brief_check(repo: &Path, as_of_arg: Option<NaiveDate>) -> Result<u8> {
+    let markdown = repo.join(crate::write::MARKDOWN_FILE);
+    let json = repo.join(crate::write::JSON_FILE);
+    let caps_markdown = repo.join(crate::capabilities::render::MARKDOWN_FILE);
+    let caps_json = repo.join(crate::capabilities::render::JSON_FILE);
+
+    if !markdown.exists() && !json.exists() && !caps_markdown.exists() && !caps_json.exists() {
+        eprintln!(
+            "{BRIEF_DRIFT_PREFIX} no committed renders ({}, {}); nothing to check",
+            crate::write::MARKDOWN_FILE,
+            crate::write::JSON_FILE
+        );
+        return Ok(DRIFT_MATCH);
+    }
+    if markdown.exists() != json.exists() {
+        drift_usage(&format!(
+            "incomplete committed renders: {} and {} must exist together",
+            crate::write::MARKDOWN_FILE,
+            crate::write::JSON_FILE
+        ));
+        return Ok(DRIFT_USAGE);
+    }
+    if caps_markdown.exists() != caps_json.exists() {
+        drift_usage(&format!(
+            "incomplete committed capabilities renders: {} and {} must exist together",
+            crate::capabilities::render::MARKDOWN_FILE,
+            crate::capabilities::render::JSON_FILE
+        ));
+        return Ok(DRIFT_USAGE);
+    }
+
+    let env_as_of = match std::env::var("PODRAS_DRIFT_AS_OF") {
+        Err(_) => None,
+        Ok(value) => match NaiveDate::parse_from_str(&value, "%Y-%m-%d") {
+            Ok(date) => Some(date),
+            Err(_) => {
+                drift_usage(&format!(
+                    "invalid evaluation date '{value}' (expected YYYY-MM-DD)"
+                ));
+                return Ok(DRIFT_USAGE);
+            }
+        },
+    };
+
+    let tmp = TempGate::new()?;
+    if markdown.exists() {
+        let code = gate_brief_pair(repo, tmp.path(), &markdown, &json, as_of_arg, env_as_of)?;
+        if code != DRIFT_MATCH {
+            return Ok(code);
+        }
+    }
+    if caps_markdown.exists() {
+        let code = gate_caps_pair(
+            repo,
+            tmp.path(),
+            &caps_markdown,
+            &caps_json,
+            as_of_arg,
+            env_as_of,
+        )?;
+        if code != DRIFT_MATCH {
+            return Ok(code);
+        }
+    }
+    Ok(DRIFT_MATCH)
+}
+
+/// Print one gate usage diagnostic on stderr.
+fn drift_usage(message: &str) {
+    eprintln!("{BRIEF_DRIFT_PREFIX} {message}");
+}
+
+/// Resolve one gate's evaluation date: the explicit date, else
+/// `PODRAS_DRIFT_AS_OF`, else the render's recorded `as_of` (falling back to
+/// the date prefix of `generated_at` for renders written before `as_of` was
+/// recorded).
+fn resolve_committed_as_of(
+    json: &Path,
+    as_of_arg: Option<NaiveDate>,
+    env_as_of: Option<NaiveDate>,
+) -> Option<NaiveDate> {
+    if let Some(date) = as_of_arg.or(env_as_of) {
+        return Some(date);
+    }
+    let text = std::fs::read_to_string(json).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let data = value.get("data")?;
+    let recorded = data.get("as_of").and_then(|v| v.as_str()).or_else(|| {
+        data.get("generated_at")
+            .and_then(|v| v.as_str())
+            .and_then(|s| s.get(..10))
+    });
+    recorded.and_then(|s| NaiveDate::parse_from_str(s, "%Y-%m-%d").ok())
+}
+
+/// Gate the committed brief pair: regenerate at the evaluation date and diff
+/// normalized content.
+fn gate_brief_pair(
+    repo: &Path,
+    tmp: &Path,
+    markdown: &Path,
+    json: &Path,
+    as_of_arg: Option<NaiveDate>,
+    env_as_of: Option<NaiveDate>,
+) -> Result<u8> {
+    let Some(as_of) = resolve_committed_as_of(json, as_of_arg, env_as_of) else {
+        drift_usage(&format!(
+            "cannot read .data.as_of from {}; pass YYYY-MM-DD or set PODRAS_DRIFT_AS_OF",
+            json.file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("BRIEF.json")
+        ));
+        return Ok(DRIFT_USAGE);
+    };
+
+    let inputs = readers::collect(&read_context(repo, Some(as_of)))?;
+    let brief = assemble_with_roadmap(repo, &inputs);
+    let reentry = inputs
+        .whisper
+        .as_ref()
+        .and_then(|whisper| whisper.next_action.as_deref());
+    crate::write::write_renders_to(repo, tmp, &brief, reentry)?;
+
+    let markdown_name = crate::write::MARKDOWN_FILE;
+    let json_name = crate::write::JSON_FILE;
+    let normalized_json = |path: &Path| -> Option<serde_json::Value> {
+        let text = std::fs::read_to_string(path).ok()?;
+        let mut value: serde_json::Value = serde_json::from_str(&text).ok()?;
+        strip_brief_volatile(&mut value);
+        Some(value)
+    };
+    let normalized_markdown = |path: &Path| -> Option<String> {
+        std::fs::read_to_string(path)
+            .ok()
+            .map(|text| strip_brief_volatile_markdown(&text))
+    };
+
+    let (committed_markdown, committed_json) =
+        (normalized_markdown(markdown), normalized_json(json));
+    let (regenerated_markdown, regenerated_json) = (
+        normalized_markdown(&tmp.join(markdown_name)),
+        normalized_json(&tmp.join(json_name)),
+    );
+    let (Some(committed_markdown), Some(committed_json)) = (committed_markdown, committed_json)
+    else {
+        eprintln!("{BRIEF_DRIFT_PREFIX} cannot normalize committed {markdown_name} / {json_name}");
+        return Ok(DRIFT_DETECTED);
+    };
+    let (Some(regenerated_markdown), Some(regenerated_json)) =
+        (regenerated_markdown, regenerated_json)
+    else {
+        eprintln!("{BRIEF_DRIFT_PREFIX} cannot normalize the regenerated renders");
+        return Ok(DRIFT_DETECTED);
+    };
+
+    let mut drifted = Vec::new();
+    if committed_markdown != regenerated_markdown {
+        drifted.push(markdown_name);
+    }
+    if committed_json != regenerated_json {
+        drifted.push(json_name);
+    }
+    report_pair_verdict(markdown_name, json_name, &drifted, &as_of);
+    Ok(if drifted.is_empty() {
+        DRIFT_MATCH
+    } else {
+        DRIFT_DETECTED
+    })
+}
+
+/// Gate the committed capabilities pair. Both artifacts are pure functions of
+/// the lens, so the JSON normalization only drops the genesis wrapper's
+/// `generated_at` and the markdown is diffed whole.
+fn gate_caps_pair(
+    repo: &Path,
+    tmp: &Path,
+    markdown: &Path,
+    json: &Path,
+    as_of_arg: Option<NaiveDate>,
+    env_as_of: Option<NaiveDate>,
+) -> Result<u8> {
+    let Some(as_of) = resolve_committed_as_of(json, as_of_arg, env_as_of) else {
+        drift_usage(&format!(
+            "cannot read .data.as_of from {}; pass YYYY-MM-DD or set PODRAS_DRIFT_AS_OF",
+            json.file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("CAPABILITIES.json")
+        ));
+        return Ok(DRIFT_USAGE);
+    };
+
+    let lens = crate::capabilities::render::assemble(repo, as_of)?;
+    crate::write::write_capabilities_renders_to(tmp, &lens)?;
+
+    let markdown_name = crate::capabilities::render::MARKDOWN_FILE;
+    let json_name = crate::capabilities::render::JSON_FILE;
+    let normalized_json = |path: &Path| -> Option<serde_json::Value> {
+        let text = std::fs::read_to_string(path).ok()?;
+        let mut value: serde_json::Value = serde_json::from_str(&text).ok()?;
+        if let Some(data) = value.get_mut("data").and_then(|d| d.as_object_mut()) {
+            data.remove("generated_at");
+        }
+        Some(value)
+    };
+    let committed_markdown = std::fs::read_to_string(markdown).ok();
+    let regenerated_markdown = std::fs::read_to_string(tmp.join(markdown_name)).ok();
+    let (Some(committed_markdown), Some(committed_json)) =
+        (committed_markdown, normalized_json(json))
+    else {
+        eprintln!("{BRIEF_DRIFT_PREFIX} cannot normalize committed {markdown_name} / {json_name}");
+        return Ok(DRIFT_DETECTED);
+    };
+    let (Some(regenerated_markdown), Some(regenerated_json)) =
+        (regenerated_markdown, normalized_json(&tmp.join(json_name)))
+    else {
+        eprintln!("{BRIEF_DRIFT_PREFIX} cannot normalize the regenerated renders");
+        return Ok(DRIFT_DETECTED);
+    };
+
+    let mut drifted = Vec::new();
+    if committed_markdown != regenerated_markdown {
+        drifted.push(markdown_name);
+    }
+    if committed_json != regenerated_json {
+        drifted.push(json_name);
+    }
+    report_pair_verdict(markdown_name, json_name, &drifted, &as_of);
+    Ok(if drifted.is_empty() {
+        DRIFT_MATCH
+    } else {
+        DRIFT_DETECTED
+    })
+}
+
+/// Report the gate verdict on stderr: the match line, or every divergent
+/// artifact plus the re-render hint. Stdout stays empty either way so gates
+/// compose in hooks.
+fn report_pair_verdict(markdown: &str, json: &str, drifted: &[&str], as_of: &NaiveDate) {
+    if drifted.is_empty() {
+        eprintln!("{BRIEF_DRIFT_PREFIX} {markdown} and {json} match a fresh render at {as_of}");
+        return;
+    }
+    for artifact in drifted {
+        eprintln!("{BRIEF_DRIFT_PREFIX} {artifact} drifted from a fresh render at {as_of}");
+    }
+    eprintln!("{BRIEF_DRIFT_PREFIX} re-run: podras brief --write --as-of {as_of}");
+}
+
+/// Strip volatile and clone-local fields from a committed brief envelope.
+///
+/// Git recency is HEAD-relative by construction: every commit moves the
+/// recent list, head_sha, and the recent-omission count, so those fields are
+/// normalized out. The wall-clock stamp, the content hash, per-source
+/// warnings, the genesis author, the curation mtime, and the per-source
+/// clone-local provenance (observed_at/staleness and absolute-path details)
+/// are dropped too. Everything else — identity, roadmap, curation sections,
+/// cli_version — must match exactly.
+fn strip_brief_volatile(value: &mut serde_json::Value) {
+    let Some(root) = value.as_object_mut() else {
+        return;
+    };
+    if let Some(meta) = root.get_mut("meta").and_then(|m| m.as_object_mut()) {
+        meta.remove("author");
+    }
+    let Some(data) = root.get_mut("data").and_then(|d| d.as_object_mut()) else {
+        return;
+    };
+    // `as_of` is the gate's own evaluation clock (see
+    // [`resolve_committed_as_of`]), so it is compared through resolution, not
+    // content: renders written before it was recorded must still match.
+    for key in [
+        "generated_at",
+        "as_of",
+        "source_hash",
+        "warnings",
+        "recent",
+        "head_sha",
+    ] {
+        data.remove(key);
+    }
+    if let Some(omitted) = data
+        .get_mut("truncation")
+        .and_then(|t| t.get_mut("omitted_counts"))
+        .and_then(|o| o.as_object_mut())
+    {
+        omitted.remove("recent");
+    }
+    if let Some(curation) = data.get_mut("curation").and_then(|c| c.as_object_mut()) {
+        curation.remove("updated_at");
+    }
+    if let Some(sources) = data.get_mut("sources").and_then(|s| s.as_array_mut()) {
+        for source in sources {
+            if let Some(row) = source.as_object_mut() {
+                for key in ["observed_at", "staleness", "detail"] {
+                    row.remove(key);
+                }
+            }
+        }
+    }
+}
+
+/// Strip the clone-local tail from the brief narrative.
+///
+/// Compare the narrative through the health section and stop at the final
+/// sources/freshness section, whose mtimes and stamp are clone-local. The
+/// Recent section is HEAD-relative (see [`strip_brief_volatile`]) and is
+/// skipped whole. This detects content drift, not freshness or recency drift.
+fn strip_brief_volatile_markdown(text: &str) -> String {
+    let mut normalized = String::with_capacity(text.len());
+    let mut in_recent = false;
+    for line in text.lines() {
+        if line.starts_with("## Sources & freshness") {
+            break;
+        }
+        if line.starts_with("Freshness: generated_at ") {
+            continue;
+        }
+        if line.starts_with("## Recent") {
+            in_recent = true;
+            continue;
+        }
+        if line.starts_with("## ") {
+            in_recent = false;
+        }
+        if in_recent {
+            continue;
+        }
+        normalized.push_str(line);
+        normalized.push('\n');
+    }
+    normalized
+}
+
+/// A temporary regeneration directory removed when the gate finishes.
+struct TempGate(std::path::PathBuf);
+
+impl TempGate {
+    fn new() -> Result<Self> {
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or_default();
+        let dir = std::env::temp_dir().join(format!(
+            "podras-brief-drift-{}-{unique}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&dir).map_err(Error::Io)?;
+        Ok(Self(dir))
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempGate {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 /// Render the roadmap lens for the repository.
 ///
 /// The lens is read-only and additive: `.podras/roadmap.toml` is never

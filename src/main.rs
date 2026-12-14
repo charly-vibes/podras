@@ -109,6 +109,14 @@ struct BriefArgs {
     /// Directory for the render pair; requires `--write`.
     #[arg(long, requires = "write")]
     out_dir: Option<PathBuf>,
+    /// Verify committed renders against a fresh regeneration instead of
+    /// rendering (the drift gate). Never writes the tree.
+    #[arg(long, conflicts_with_all = ["write", "json", "out_dir"])]
+    check: bool,
+    /// Evaluation date for `--check` (YYYY-MM-DD); overrides
+    /// `PODRAS_DRIFT_AS_OF` and each render's recorded `as_of`.
+    #[arg(value_name = "DATE", requires = "check", value_parser = clap::value_parser!(chrono::NaiveDate))]
+    date: Option<chrono::NaiveDate>,
 }
 
 #[derive(Debug, Args)]
@@ -260,7 +268,7 @@ fn main() -> ExitCode {
     }
 
     match run(Cli::parse()) {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(code) => code,
         Err(report) => {
             eprintln!("{report:?}");
             ExitCode::FAILURE
@@ -268,7 +276,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn run(cli: Cli) -> miette::Result<()> {
+fn run(cli: Cli) -> miette::Result<ExitCode> {
     let Cli {
         command,
         verbose,
@@ -281,7 +289,18 @@ fn run(cli: Cli) -> miette::Result<()> {
     // piped run emits envelopes by default and global `--human` forces the
     // narrative back on stdout.
     let json = format == OutputFormat::Json;
-    match command {
+    // The drift gate owns its exit-code contract (0 match, 1 drift, 2 usage or
+    // dependency error), so it short-circuits the common dispatch, whose
+    // failures always map to exit 1.
+    if let Command::Brief(args) = &command
+        && args.check
+    {
+        let repo = repository()?;
+        return podras::commands::brief_check(&repo, args.date)
+            .map(ExitCode::from)
+            .map_err(into_report);
+    }
+    let outcome = match command {
         Command::Brief(args) => {
             let repo = repository()?;
             podras::commands::brief(&repo, json, args.write, args.as_of, args.out_dir.as_deref())
@@ -352,7 +371,8 @@ fn run(cli: Cli) -> miette::Result<()> {
             let repo = repository()?;
             podras::commands::status(&repo, format, verbosity).map_err(into_report)
         }
-    }
+    };
+    outcome.map(|()| ExitCode::SUCCESS)
 }
 
 /// Dispatch one bet verb, defaulting the decision date to today.

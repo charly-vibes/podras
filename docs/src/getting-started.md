@@ -46,6 +46,14 @@ $ podras brief --write
 
 Writes `BRIEF.md` and `BRIEF.json` at the repo root — generated-only, freshness-stamped, visible to non-cloners and tool-less agents. The committed envelope differs from the on-demand render only in `generated_at`. Re-run and commit whenever status changes; CI can regen-and-diff as a drift gate.
 
+Gate the committed renders with one line — lefthook, CI, or any pre-push hook:
+
+```sh
+podras brief --check
+```
+
+Exit `0` when the committed renders match a fresh regeneration, `1` when they drifted (the divergent artifact is named on stderr), `2` on usage errors. It never writes the tree and prints nothing on stdout, so it composes directly in hooks. See the [CLI reference](cli.md#check-the-committed-render-drift-gate) for the evaluation-date resolution and normalization rules.
+
 ## 5. The roadmap lens
 
 ```console

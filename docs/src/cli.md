@@ -20,8 +20,19 @@ Render the project status brief.
 | `--write` | Write `BRIEF.md` and `BRIEF.json` |
 | `--as-of <AS_OF>` | Pin the observation instant (`YYYY-MM-DD`) |
 | `--out-dir <OUT_DIR>` | Directory for the render pair; requires `--write` |
+| `--check [DATE]` | Verify committed renders against a fresh regeneration instead of rendering |
 
 Exit 0 always; the envelope carries warnings, never failures, for missing best-effort sources. Identical inputs under `--as-of` produce identical output.
+
+### `--check`: the committed-render drift gate
+
+`podras brief --check` regenerates the committed renders into a temporary directory and compares content, never writing the tree. Exit codes: `0` on match, `1` on drift (stderr names the divergent artifact), `2` on usage or dependency errors. Stdout stays empty on success, so the verb composes directly in hooks and CI:
+
+```
+podras brief --check
+```
+
+The evaluation date resolves per render: the explicit `[DATE]` argument, then `PODRAS_DRIFT_AS_OF`, then the render's recorded `as_of` (falling back to the date prefix of `generated_at` for renders written before `as_of` was recorded). Volatile fields (wall-clock stamps, git recency) and clone-local provenance (mtimes, absolute paths) are normalized away, so the gate fails on content drift only — committing the renders or cloning the repository is never drift. A committed pair with one file missing is a usage error. When the repository also has a committed `CAPABILITIES.md`/`CAPABILITIES.json` pair, it is gated the same way.
 
 ## `podras roadmap`
 
