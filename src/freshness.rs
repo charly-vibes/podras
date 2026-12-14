@@ -109,10 +109,27 @@ pub fn impaired_mandatory(sources: &[SourceStatus]) -> Vec<SourceName> {
 }
 
 /// Days a source reading may age before it counts as stale.
-fn horizon_days(source: SourceName) -> i64 {
+pub fn horizon_days(source: SourceName) -> i64 {
     HORIZONS
         .iter()
         .find(|horizon| horizon.source == source)
         .map(|horizon| horizon.days)
         .expect("every declared source has exactly one horizon")
+}
+
+/// The one static refresh hint per declared source, declared beside the
+/// threshold table so the gate's stderr and the docs agree with one table.
+///
+/// Beads and curation name the command that re-observes them; git,
+/// openspec, and whisper name the expected source location a new observation
+/// lands in. The gate prints the hint verbatim; it never invokes anything —
+/// podras is read-only over sources.
+pub fn refresh_hint(source: SourceName) -> &'static str {
+    match source {
+        SourceName::Beads => "bd export -o .beads/issues.jsonl",
+        SourceName::Git => "make a commit (git history is the source)",
+        SourceName::Openspec => "write a change under openspec/changes/",
+        SourceName::Whisper => "add a note under .whisper/branches/",
+        SourceName::Curation => "podras focus <id>",
+    }
 }

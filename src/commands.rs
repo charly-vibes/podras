@@ -150,6 +150,103 @@ fn drift_usage(message: &str) {
     eprintln!("{BRIEF_DRIFT_PREFIX} {message}");
 }
 
+/// The stderr prefix every freshness-gate diagnostic carries.
+pub const BRIEF_FRESH_PREFIX: &str = "brief-fresh:";
+
+/// Exit code of `podras brief --fresh` when every selected source is fresh.
+pub const FRESH_PASS: u8 = 0;
+
+/// Exit code of `podras brief --fresh` when a selected source is stale;
+/// stderr names the source, its observation date, and the refresh hint.
+pub const FRESH_STALE: u8 = 1;
+
+/// Exit code of `podras brief --fresh` on usage errors or when a selected
+/// source cannot be evaluated (unknown: no readable data).
+pub const FRESH_USAGE: u8 = 2;
+
+/// Judge source currency instead of rendering (`podras brief --fresh`).
+///
+/// The freshness gate: exit 0 when every selected source is fresh at the
+/// evaluation date (`--as-of`, else the wall clock), 1 when one is stale,
+/// 2 when a selected source cannot be evaluated (no readable data) or the
+/// argument list names an undeclared source. The default set is all five
+/// declared sources; arguments narrow it, so a stale source outside the
+/// selection never fails the gate. The gate runs the normal brief read
+/// path and reuses its per-source staleness results — no separate
+/// freshness logic — and it renders nothing: stdout stays empty so gates
+/// compose in hooks, and `podras brief` itself stays fault-resistant (the
+/// gate alone enforces).
+pub fn brief_fresh(repo: &Path, selected: &[String], as_of_arg: Option<NaiveDate>) -> Result<u8> {
+    let mut names: Vec<crate::model::SourceName> = Vec::with_capacity(selected.len());
+    for raw in selected {
+        match parse_source_name(raw) {
+            Some(name) => names.push(name),
+            None => {
+                eprintln!(
+                    "{BRIEF_FRESH_PREFIX} unknown source '{raw}'; declared sources: beads, git, openspec, whisper, curation"
+                );
+                return Ok(FRESH_USAGE);
+            }
+        }
+    }
+    let names = if names.is_empty() {
+        &crate::model::SourceName::DECLARED[..]
+    } else {
+        &names[..]
+    };
+
+    let inputs = readers::collect(&read_context(repo, as_of_arg))?;
+    for row in &inputs.sources {
+        if !names.contains(&row.name) {
+            continue;
+        }
+        if row.staleness == crate::model::Staleness::Unknown {
+            eprintln!(
+                "{BRIEF_FRESH_PREFIX} unknown source: {} has no readable data; cannot judge freshness",
+                source_label(row.name)
+            );
+            return Ok(FRESH_USAGE);
+        }
+        if row.staleness == crate::model::Staleness::Stale {
+            let observed = row
+                .observed_at
+                .expect("a stale row always carries its observation instant")
+                .format("%Y-%m-%d");
+            eprintln!(
+                "{BRIEF_FRESH_PREFIX} stale: {} observed_at {observed} exceeds its {}-day horizon; refresh with: {}",
+                source_label(row.name),
+                crate::freshness::horizon_days(row.name),
+                crate::freshness::refresh_hint(row.name),
+            );
+            return Ok(FRESH_STALE);
+        }
+    }
+    Ok(FRESH_PASS)
+}
+
+/// Parse one `--fresh` argument against the declared source names.
+fn parse_source_name(raw: &str) -> Option<crate::model::SourceName> {
+    match raw {
+        "beads" => Some(crate::model::SourceName::Beads),
+        "git" => Some(crate::model::SourceName::Git),
+        "openspec" => Some(crate::model::SourceName::Openspec),
+        "whisper" => Some(crate::model::SourceName::Whisper),
+        "curation" => Some(crate::model::SourceName::Curation),
+        _ => None,
+    }
+}
+
+/// The snake_case label of a declared source, as the envelope serializes it.
+fn source_label(source: crate::model::SourceName) -> &'static str {
+    match source {
+        crate::model::SourceName::Beads => "beads",
+        crate::model::SourceName::Git => "git",
+        crate::model::SourceName::Openspec => "openspec",
+        crate::model::SourceName::Whisper => "whisper",
+        crate::model::SourceName::Curation => "curation",
+    }
+}
+
 /// Resolve one gate's evaluation date: the explicit date, else
 /// `PODRAS_DRIFT_AS_OF`, else the render's recorded `as_of` (falling back to
 /// the date prefix of `generated_at` for renders written before `as_of` was

@@ -54,6 +54,20 @@ podras brief --check
 
 Exit `0` when the committed renders match a fresh regeneration, `1` when they drifted (the divergent artifact is named on stderr), `2` on usage errors. It never writes the tree and prints nothing on stdout, so it composes directly in hooks. See the [CLI reference](cli.md#check-the-committed-render-drift-gate) for the evaluation-date resolution and normalization rules.
 
+Gate source currency the same way — one line next to the drift gate:
+
+```sh
+podras brief --fresh
+```
+
+Exit `0` when every selected source is fresh, `1` when one is stale (stderr names the source, its observed date, and the refresh command), `2` when a selected source cannot be evaluated. Narrow the set where a source's lag is expected, e.g. quiet-repo whisper:
+
+```sh
+podras brief --fresh beads curation
+```
+
+See the [CLI reference](cli.md#fresh-the-source-currency-gate) for thresholds and hints.
+
 ## 5. The roadmap lens
 
 ```console

@@ -21,6 +21,7 @@ Render the project status brief.
 | `--as-of <AS_OF>` | Pin the observation instant (`YYYY-MM-DD`) |
 | `--out-dir <OUT_DIR>` | Directory for the render pair; requires `--write` |
 | `--check [DATE]` | Verify committed renders against a fresh regeneration instead of rendering |
+| `--fresh [SOURCE...]` | Verify source currency instead of rendering; optional sources narrow the judged set |
 
 Exit 0 always; the envelope carries warnings, never failures, for missing best-effort sources. Identical inputs under `--as-of` produce identical output.
 
@@ -33,6 +34,19 @@ podras brief --check
 ```
 
 The evaluation date resolves per render: the explicit `[DATE]` argument, then `PODRAS_DRIFT_AS_OF`, then the render's recorded `as_of` (falling back to the date prefix of `generated_at` for renders written before `as_of` was recorded). Volatile fields (wall-clock stamps, git recency) and clone-local provenance (mtimes, absolute paths) are normalized away, so the gate fails on content drift only — committing the renders or cloning the repository is never drift. A committed pair with one file missing is a usage error. When the repository also has a committed `CAPABILITIES.md`/`CAPABILITIES.json` pair, it is gated the same way.
+
+### `--fresh`: the source-currency gate
+
+`podras brief --fresh` judges how recent each selected source's last observation is, using the same declared thresholds as the brief (beads and git 7 days, openspec, whisper, and curation 14) and the same per-source `staleness` results the envelope carries — no separate freshness logic. With no `SOURCE` arguments all five declared sources (`beads`, `git`, `openspec`, `whisper`, `curation`) are judged; naming sources narrows the set, for wiring sites where one source's lag is expected. `--as-of` pins the evaluation date for deterministic re-checks. `--fresh` conflicts with `--write`, `--out-dir`, `--check`, and `--json`, renders nothing, and keeps stdout empty so gates compose in hooks.
+
+Exit codes: `0` when every selected source is fresh, `1` when one is stale (stderr names the source, its observed date, the threshold, and the refresh command), `2` on usage errors or when a selected source cannot be evaluated — an undeclared name, or a source with no readable data (`unknown`, not `stale`):
+
+```
+podras brief --fresh beads curation
+```
+
+`podras brief` itself never enforces this: it stays fault-resistant and exits 0 on degraded sources. The gate is the only place staleness becomes an exit code.
+
 
 ## `podras roadmap`
 

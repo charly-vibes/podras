@@ -113,6 +113,16 @@ struct BriefArgs {
     /// rendering (the drift gate). Never writes the tree.
     #[arg(long, conflicts_with_all = ["write", "json", "out_dir"])]
     check: bool,
+    /// Verify source currency instead of rendering (the freshness gate).
+    /// Optional SOURCE arguments narrow the checked set; with none, all five
+    /// declared sources (beads, git, openspec, whisper, curation) are judged.
+    #[arg(
+        long,
+        value_name = "SOURCE",
+        num_args = 0..,
+        conflicts_with_all = ["write", "out_dir", "check", "json"]
+    )]
+    fresh: Option<Vec<String>>,
     /// Evaluation date for `--check` (YYYY-MM-DD); overrides
     /// `PODRAS_DRIFT_AS_OF` and each render's recorded `as_of`.
     #[arg(value_name = "DATE", requires = "check", value_parser = clap::value_parser!(chrono::NaiveDate))]
@@ -299,6 +309,20 @@ fn run(cli: Cli) -> miette::Result<ExitCode> {
         return podras::commands::brief_check(&repo, args.date)
             .map(ExitCode::from)
             .map_err(into_report);
+    }
+    // The freshness gate owns its exit-code contract the same way (0 fresh,
+    // 1 stale, 2 usage or unevaluable source), so it short-circuits too.
+    if let Command::Brief(args) = &command
+        && args.fresh.is_some()
+    {
+        let repo = repository()?;
+        return podras::commands::brief_fresh(
+            &repo,
+            args.fresh.as_deref().unwrap_or(&[]),
+            args.as_of,
+        )
+        .map(ExitCode::from)
+        .map_err(into_report);
     }
     let outcome = match command {
         Command::Brief(args) => {
