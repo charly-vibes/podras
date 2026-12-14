@@ -66,10 +66,11 @@ pub(crate) fn fixture() -> common::TempRepo {
     repo.commit_at("2026-11-01T00:00:00Z", "podras-abc seed tracker");
 
     repo.spec_change("no-bead-change", "# Unlinked change\n");
-    // The change commit names no tracker id, so the change stays unlinked;
-    // its commit sits inside the harvest window, which is where the reader
-    // dates it (git dates, not checkout mtimes).
-    repo.commit_at(IN_WINDOW, "draft spec change");
+    // The change's id and title name no tracker id, so the change stays
+    // unlinked. Its commit sits inside the harvest window — where the reader
+    // dates it (git dates, not checkout mtimes) — and names the tracker so
+    // the commit itself is not an orphan candidate.
+    repo.commit_at(IN_WINDOW, "podras-abc draft spec change");
 
     repo.write("src/orphan.rs", "// no tracker id names this file\n");
     repo.commit_at(IN_WINDOW, "add orphan module");
