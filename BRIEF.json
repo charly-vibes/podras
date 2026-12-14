@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-14T20:56:53.293289972Z",
+    "generated_at": "2026-12-14T20:57:58.643185615Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-14T20:54:54Z",
+        "observed_at": "2026-12-14T20:56:53Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-14T20:56:51Z",
+        "observed_at": "2026-12-14T20:56:53Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -60,16 +60,6 @@
         "age_days": 9,
         "reason": null,
         "confirmed_at": null
-      },
-      {
-        "id": "podras-65i",
-        "title": "main.rs exceeds the 400-line file gate (451)",
-        "status": "in_progress",
-        "priority": 3,
-        "blocked_by": [],
-        "age_days": 0,
-        "reason": null,
-        "confirmed_at": null
       }
     ],
     "blocked": [],
@@ -88,6 +78,12 @@
     "parked": [],
     "needs_retriage": [],
     "recent": [
+      {
+        "sha": "e69262a2694fd3db8715f60c1d12da5766c0247f",
+        "committed_at": "2026-12-14T20:56:53Z",
+        "subject": "chore(bd): close 65i with landing sha; export; renders at recorded clock",
+        "outcome": null
+      },
       {
         "sha": "21cff7ee2396cffce2a2152f4b8c52674fc495f3",
         "committed_at": "2026-12-14T20:56:51Z",
@@ -111,12 +107,6 @@
         "committed_at": "2026-12-14T20:42:33Z",
         "subject": "chore(bd): roe close evidence with landing sha",
         "outcome": null
-      },
-      {
-        "sha": "6d37445358cdddd4cf7c394c3de9a9c4e64d6946",
-        "committed_at": "2026-12-14T20:41:33Z",
-        "subject": "chore(gates): regenerate renders at recorded clock; export tracker",
-        "outcome": null
       }
     ],
     "health": {
@@ -138,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 127
+        "recent": 128
       }
     },
-    "head_sha": "21cff7ee2396cffce2a2152f4b8c52674fc495f3",
-    "source_hash": "306c062afdf82b8814ff72621e463232b89eddb28d946fd68ca1fc883c5cb2bf",
+    "head_sha": "e69262a2694fd3db8715f60c1d12da5766c0247f",
+    "source_hash": "09664be35be8e918df65047014a1fa7a26b6c1263c48b422ae8520b8303d3573",
     "warnings": [],
     "roadmap": {
       "identity": {
