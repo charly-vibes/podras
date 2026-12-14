@@ -161,7 +161,7 @@ pub struct InvariantEntry {
 /// is `roadmap_unreadable`, a domain error like the other two: the verb that
 /// needs the lens fails hard, while the brief degrades it to a warning.
 pub fn load(repo: &Path) -> Result<Option<RoadmapFile>> {
-    let path = repo.join(ROADMAP_REL_PATH);
+    let path = crate::config::roadmap_path(repo);
     let raw = match std::fs::read_to_string(&path) {
         Ok(raw) => raw,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -212,10 +212,9 @@ pub fn save(repo: &Path, file: &RoadmapFile) -> Result<()> {
         message: format!("cannot serialize {ROADMAP_REL_PATH}: {error}"),
         suggestion: None,
     })?;
-    let path = repo.join(ROADMAP_REL_PATH);
-    let temp = repo
-        .join(".podras")
-        .join(format!(".roadmap.toml.{}.tmp", std::process::id()));
+    let path = crate::config::roadmap_path(repo);
+    let temp =
+        crate::config::state_dir(repo).join(format!(".roadmap.toml.{}.tmp", std::process::id()));
     std::fs::write(&temp, body)?;
     if let Err(error) = std::fs::rename(&temp, &path) {
         let _ = std::fs::remove_file(&temp);

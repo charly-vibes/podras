@@ -152,7 +152,7 @@ impl CurationHealth {
 /// degrade instead of aborting the brief. Unknown keys are rejected at the top
 /// level and inside `[health]`, `[[focus]]`, and `[[parked]]` entries.
 pub fn load(repo: &Path) -> Result<Option<CurationFile>> {
-    let path = repo.join(CURATION_REL_PATH);
+    let path = crate::config::curation_path(repo);
     let raw = match std::fs::read_to_string(&path) {
         Ok(raw) => raw,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
@@ -171,22 +171,22 @@ pub fn load(repo: &Path) -> Result<Option<CurationFile>> {
         })
 }
 
-/// Persist curation to the repository, creating `.podras/` as needed.
+/// Persist curation to the repository, creating the resolved state directory
+/// as needed.
 ///
 /// The bytes go to a temporary file in the same directory and are renamed over
 /// `curation.toml`, so a reader never observes a half-written file and a failed
 /// write leaves the previous file intact.
 pub fn save(repo: &Path, curation: &CurationFile) -> Result<()> {
-    std::fs::create_dir_all(repo.join(".podras"))?;
-    let path = repo.join(CURATION_REL_PATH);
+    let dir = crate::config::state_dir(repo);
+    std::fs::create_dir_all(&dir)?;
+    let path = crate::config::curation_path(repo);
     let body = toml::to_string_pretty(curation).map_err(|error| Error::Domain {
         code: "curation_serialize_error",
         message: format!("cannot serialize {CURATION_REL_PATH}: {error}"),
         suggestion: None,
     })?;
-    let temp = repo
-        .join(".podras")
-        .join(format!(".curation.toml.{}.tmp", std::process::id()));
+    let temp = dir.join(format!(".curation.toml.{}.tmp", std::process::id()));
     std::fs::write(&temp, body)?;
     if let Err(error) = std::fs::rename(&temp, &path) {
         let _ = std::fs::remove_file(&temp);
@@ -197,7 +197,7 @@ pub fn save(repo: &Path, curation: &CurationFile) -> Result<()> {
 
 /// File mtime of the last curation write, in UTC.
 pub fn updated_at(repo: &Path) -> Option<DateTime<Utc>> {
-    let modified = std::fs::metadata(repo.join(CURATION_REL_PATH))
+    let modified = std::fs::metadata(crate::config::curation_path(repo))
         .ok()?
         .modified()
         .ok()?;

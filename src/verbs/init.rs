@@ -13,7 +13,6 @@ use std::path::Path;
 
 use genesis::managed_block::{BlockDef, BlockInjector, BlockRegistry, InjectResult};
 
-use crate::curation;
 use crate::error::Result;
 
 /// Repository-relative AGENTS.md path.
@@ -105,8 +104,8 @@ pub fn run(repo: &Path) -> Result<()> {
 /// behind; `curation.toml` never exists partially written, so a later run
 /// cannot mistake a torn template for human-authored curation.
 fn scaffold_curation(repo: &Path) -> Result<bool> {
-    let path = repo.join(curation::CURATION_REL_PATH);
-    let dir = repo.join(".podras");
+    let path = crate::config::curation_path(repo);
+    let dir = crate::config::state_dir(repo);
     fs::create_dir_all(&dir)?;
     let staged = dir.join(format!(
         ".curation.toml.scaffold.{}.tmp",

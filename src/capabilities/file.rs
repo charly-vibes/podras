@@ -92,7 +92,7 @@ impl FromStr for CapabilityStatus {
 /// `capabilities_parse_error`; a well-formed file violating a semantic rule
 /// is `capabilities_invalid` with every violation joined by `"; "`.
 pub fn load(repo: &Path) -> Result<Option<CapabilitiesFile>> {
-    let path = repo.join(CAPABILITIES_REL_PATH);
+    let path = crate::config::capabilities_path(repo);
     let raw = match std::fs::read_to_string(&path) {
         Ok(raw) => raw,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
