@@ -6,26 +6,26 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-14T20:34:11.108572491Z",
+    "generated_at": "2026-12-14T20:41:24.227554176Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-14T20:14:11Z",
+        "observed_at": "2026-12-14T20:41:09Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-14T20:21:31Z",
+        "observed_at": "2026-12-14T20:40:55Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "openspec",
         "status": "present",
-        "observed_at": "2026-12-14T20:00:21.574661772Z",
+        "observed_at": "2026-12-14T20:40:08.348310254Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -60,54 +60,9 @@
         "age_days": 9,
         "reason": null,
         "confirmed_at": null
-      },
-      {
-        "id": "podras-bap",
-        "title": "Implement add-write-stdout-hygiene: honor output-format auto-detect on lens verbs",
-        "status": "in_progress",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 0,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "podras-ebn",
-        "title": "Implement add-brief-drift-check: ship the brief drift gate as a podras verb",
-        "status": "in_progress",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 0,
-        "reason": null,
-        "confirmed_at": null
-      },
-      {
-        "id": "podras-roe",
-        "title": "Implement add-source-freshness-gate: enforce source currency (podras brief --fresh)",
-        "status": "in_progress",
-        "priority": 2,
-        "blocked_by": [
-          "podras-ebn"
-        ],
-        "age_days": 0,
-        "reason": null,
-        "confirmed_at": null
       }
     ],
-    "blocked": [
-      {
-        "id": "podras-roe",
-        "title": "Implement add-source-freshness-gate: enforce source currency (podras brief --fresh)",
-        "status": "in_progress",
-        "priority": 2,
-        "blocked_by": [
-          "podras-ebn"
-        ],
-        "age_days": 0,
-        "reason": null,
-        "confirmed_at": null
-      }
-    ],
+    "blocked": [],
     "next": [
       {
         "id": "podras-ply",
@@ -124,6 +79,18 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "589571e6599845a634dc2a4279f4e9de4e868b76",
+        "committed_at": "2026-12-14T20:40:55Z",
+        "subject": "feat(brief): podras brief --fresh — source-currency gate (podras-roe)",
+        "outcome": null
+      },
+      {
+        "sha": "ec07feea141584c099da2ca390022e15d5b6f99d",
+        "committed_at": "2026-12-14T20:36:22Z",
+        "subject": "feat(brief): podras brief --check — committed-render drift gate (podras-ebn)",
+        "outcome": null
+      },
+      {
         "sha": "1708fdd16722923c8d0877ab6b4e2f9af48d4ba4",
         "committed_at": "2026-12-14T20:21:31Z",
         "subject": "feat(brief): piped lens verbs default to JSON envelope (podras-bap)",
@@ -139,18 +106,6 @@
         "sha": "afc6176f85a7e4ca7c4c8dcd48f810123ad075a0",
         "committed_at": "2026-12-14T20:13:41Z",
         "subject": "chore(tests): satisfy clippy 1.100 — needless borrows, unused import",
-        "outcome": null
-      },
-      {
-        "sha": "120643e914f5fb0e298c717b3e580352f6f2ff7a",
-        "committed_at": "2026-12-14T20:13:40Z",
-        "subject": "docs(research): pi harness context ingestion record (podras-cgn)",
-        "outcome": null
-      },
-      {
-        "sha": "6a06c159aa059c707a0110bc31331dac73905e7e",
-        "committed_at": "2026-12-14T20:13:40Z",
-        "subject": "feat(config): native .ddl/podras/ state lookup with PODRAS_DIR override (podras-d22)",
         "outcome": null
       }
     ],
@@ -173,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 120
+        "recent": 122
       }
     },
-    "head_sha": "1708fdd16722923c8d0877ab6b4e2f9af48d4ba4",
-    "source_hash": "09bb3799b76c3d8d5715e1007be8f59a1333bbfd0470cb9a99488d58115aaac9",
+    "head_sha": "589571e6599845a634dc2a4279f4e9de4e868b76",
+    "source_hash": "55ef08159b6f3d7e8e058c5d5622da388f6d58c59bb8e20c0e2761b64fb793b4",
     "warnings": [],
     "roadmap": {
       "identity": {
