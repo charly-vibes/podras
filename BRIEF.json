@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-14T20:52:54.410754057Z",
+    "generated_at": "2026-12-14T20:56:37.691930804Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-14T20:42:27Z",
+        "observed_at": "2026-12-14T20:53:46Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-14T20:42:33Z",
+        "observed_at": "2026-12-14T20:53:47Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -60,6 +60,16 @@
         "age_days": 9,
         "reason": null,
         "confirmed_at": null
+      },
+      {
+        "id": "podras-65i",
+        "title": "main.rs exceeds the 400-line file gate (451)",
+        "status": "open",
+        "priority": 3,
+        "blocked_by": [],
+        "age_days": 0,
+        "reason": null,
+        "confirmed_at": null
       }
     ],
     "blocked": [],
@@ -73,11 +83,33 @@
         "age_days": 9,
         "reason": null,
         "confirmed_at": null
+      },
+      {
+        "id": "podras-65i",
+        "title": "main.rs exceeds the 400-line file gate (451)",
+        "status": "open",
+        "priority": 3,
+        "blocked_by": [],
+        "age_days": 0,
+        "reason": null,
+        "confirmed_at": null
       }
     ],
     "parked": [],
     "needs_retriage": [],
     "recent": [
+      {
+        "sha": "f131ca396df4a7206ddcf23a259d97f27c74773d",
+        "committed_at": "2026-12-14T20:53:47Z",
+        "subject": "chore(bd): ticket main.rs file-gate overflow from gate dispatch growth",
+        "outcome": null
+      },
+      {
+        "sha": "884e09eb6954e167da30a0b79b1a4926f7fe432d",
+        "committed_at": "2026-12-14T20:53:04Z",
+        "subject": "fix(review): land all nine rule-of-5 findings",
+        "outcome": null
+      },
       {
         "sha": "b5e4d2fbe1989ca86e1d09a08b4641637079d5c3",
         "committed_at": "2026-12-14T20:42:33Z",
@@ -94,18 +126,6 @@
         "sha": "589571e6599845a634dc2a4279f4e9de4e868b76",
         "committed_at": "2026-12-14T20:40:55Z",
         "subject": "feat(brief): podras brief --fresh — source-currency gate (podras-roe)",
-        "outcome": null
-      },
-      {
-        "sha": "ec07feea141584c099da2ca390022e15d5b6f99d",
-        "committed_at": "2026-12-14T20:36:22Z",
-        "subject": "feat(brief): podras brief --check — committed-render drift gate (podras-ebn)",
-        "outcome": null
-      },
-      {
-        "sha": "1708fdd16722923c8d0877ab6b4e2f9af48d4ba4",
-        "committed_at": "2026-12-14T20:21:31Z",
-        "subject": "feat(brief): piped lens verbs default to JSON envelope (podras-bap)",
         "outcome": null
       }
     ],
@@ -128,11 +148,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 124
+        "recent": 126
       }
     },
-    "head_sha": "b5e4d2fbe1989ca86e1d09a08b4641637079d5c3",
-    "source_hash": "47581ffa96e658eeb37ea1ba0b2ed818c8bdc24f39ded70a4c3f59efb8ce5a09",
+    "head_sha": "f131ca396df4a7206ddcf23a259d97f27c74773d",
+    "source_hash": "676169c8db13d5fecc45b14f65c5126e50bc77b829cc0d274e744d7034e22373",
     "warnings": [],
     "roadmap": {
       "identity": {

@@ -11,6 +11,7 @@ none
 ## In flight
 
 - podras-ply — Configure TAP_GITHUB_TOKEN secret for release channel updates (status: open; priority: 1; age: 9d)
+- podras-65i — main.rs exceeds the 400-line file gate (451) (status: open; priority: 3; age: 0d)
 
 ## Blocked / waiting
 
@@ -19,6 +20,7 @@ none
 ## Next / ready
 
 - podras-ply — Configure TAP_GITHUB_TOKEN secret for release channel updates (status: open; priority: 1; age: 9d)
+- podras-65i — main.rs exceeds the 400-line file gate (451) (status: open; priority: 3; age: 0d)
 
 ## Parked
 
@@ -30,12 +32,12 @@ none
 
 ## Recent
 
+- f131ca396df4a7206ddcf23a259d97f27c74773d chore(bd): ticket main.rs file-gate overflow from gate dispatch growth (2026-12-14T20:53:47Z)
+- 884e09eb6954e167da30a0b79b1a4926f7fe432d fix(review): land all nine rule-of-5 findings (2026-12-14T20:53:04Z)
 - b5e4d2fbe1989ca86e1d09a08b4641637079d5c3 chore(bd): roe close evidence with landing sha (2026-12-14T20:42:33Z)
 - 6d37445358cdddd4cf7c394c3de9a9c4e64d6946 chore(gates): regenerate renders at recorded clock; export tracker (2026-12-14T20:41:33Z)
 - 589571e6599845a634dc2a4279f4e9de4e868b76 feat(brief): podras brief --fresh — source-currency gate (podras-roe) (2026-12-14T20:40:55Z)
-- ec07feea141584c099da2ca390022e15d5b6f99d feat(brief): podras brief --check — committed-render drift gate (podras-ebn) (2026-12-14T20:36:22Z)
-- 1708fdd16722923c8d0877ab6b4e2f9af48d4ba4 feat(brief): piped lens verbs default to JSON envelope (podras-bap) (2026-12-14T20:21:31Z)
-(124 more omitted)
+(126 more omitted)
 
 ## Health + confidence
 
@@ -47,12 +49,12 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-12-14T20:42:27Z | fresh | none |
-| git | present | 2026-12-14T20:42:33Z | fresh | none |
+| beads | present | 2026-12-14T20:53:46Z | fresh | none |
+| git | present | 2026-12-14T20:53:47Z | fresh | none |
 | openspec | present | 2026-12-14T20:40:08Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-14T20:52:54Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-14T20:56:37Z; per-source observed_at and staleness are listed above.
