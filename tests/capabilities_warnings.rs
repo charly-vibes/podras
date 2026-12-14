@@ -116,7 +116,7 @@ fn lens_for(repo: &TempRepo, curated_toml: Option<&str>) -> CapabilityLens {
         repo.write(CAPABILITIES_REL_PATH, toml);
     }
     let curated = load(repo.root()).expect("curated file loads");
-    join(&inventory::read(&repo.root()), curated.as_ref(), as_of())
+    join(&inventory::read(repo.root()), curated.as_ref(), as_of())
 }
 
 /// The lens entry for one capability id, failing the test when absent.
@@ -367,10 +367,10 @@ fn capability_warnings_advisory_no_mutation() {
     let curated_before = repo.read(CAPABILITIES_REL_PATH);
     let tree_before = repo.tree_snapshot();
 
-    let curated = load(&repo.root())
+    let curated = load(repo.root())
         .expect("curated file loads")
         .expect("curated file present");
-    let lens = join(&inventory::read(&repo.root()), Some(&curated), as_of());
+    let lens = join(&inventory::read(repo.root()), Some(&curated), as_of());
 
     assert_eq!(repo.tree_snapshot(), tree_before);
     assert_eq!(repo.read(CAPABILITIES_REL_PATH), curated_before);

@@ -58,7 +58,7 @@ fn entry<'a>(inventory: &'a CapabilityInventory, id: &str) -> &'a CapabilityEntr
 #[test]
 fn lists_spec_ids_sorted_with_requirement_counts() {
     let repo = two_capability_repo();
-    let inventory = read(&repo.root());
+    let inventory = read(repo.root());
 
     assert!(inventory.store_present);
     let ids: Vec<&str> = inventory
@@ -98,7 +98,7 @@ fn active_deltas_become_sorted_in_flight_ids() {
         "## ADDED Requirements\n",
     );
 
-    let inventory = read(&repo.root());
+    let inventory = read(repo.root());
 
     // The in-flight list is the activity source: non-empty means in flight.
     let alerts = entry(&inventory, "alerts");
@@ -118,7 +118,7 @@ fn archived_deltas_never_count_as_in_flight() {
         "## REMOVED Requirements\n",
     );
 
-    let inventory = read(&repo.root());
+    let inventory = read(repo.root());
 
     let alerts = entry(&inventory, "alerts");
     assert_eq!(alerts.in_flight, Vec::<String>::new());
@@ -130,7 +130,7 @@ fn archived_deltas_never_count_as_in_flight() {
 fn in_flight_is_bounded_to_the_ten_smallest_ids() {
     assert_eq!(IN_FLIGHT_BOUND, 10);
     let repo = many_deltas_repo();
-    let inventory = read(&repo.root());
+    let inventory = read(repo.root());
 
     let telemetry = entry(&inventory, MANY_DELTA_CAPABILITY);
     assert_eq!(telemetry.in_flight_total, MANY_DELTA_COUNT);
@@ -150,7 +150,7 @@ fn unreadable_spec_files_contribute_zero_requirements() {
     // A spec directory without a spec.md is equally unreadable.
     repo.write("openspec/specs/hollow/README.md", "no spec.md here");
 
-    let inventory = read(&repo.root());
+    let inventory = read(repo.root());
 
     assert!(inventory.store_present);
     assert_eq!(entry(&inventory, "alerts").requirement_count, 0);
@@ -161,7 +161,7 @@ fn unreadable_spec_files_contribute_zero_requirements() {
 #[test]
 fn absent_openspec_root_yields_empty_missing_inventory() {
     let repo = TempRepo::new();
-    let inventory = read(&repo.root());
+    let inventory = read(repo.root());
 
     assert!(inventory.capabilities.is_empty());
     assert!(inventory.orphan_deltas.is_empty());
@@ -188,7 +188,7 @@ fn unbacked_deltas_become_sorted_orphans() {
         "## REMOVED Requirements\n",
     );
 
-    let inventory = read(&repo.root());
+    let inventory = read(repo.root());
 
     // A changes-only store still reads as present and contributes orphans.
     assert!(inventory.store_present);

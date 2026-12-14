@@ -12,7 +12,6 @@
 mod common;
 
 use assert_cmd::Command;
-use predicates::prelude::*;
 
 const PODRAS_START: &str = "<!-- PODRAS:START -->";
 const PODRAS_END: &str = "<!-- PODRAS:END -->";
