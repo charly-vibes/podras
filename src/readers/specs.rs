@@ -4,7 +4,7 @@
 //! - enumerate active changes and declared specs as work items, listing each
 //!   subtree independently so one absent subtree never hides the other;
 //! - count changes whose newest edit is past the stale horizon;
-//! - report the newest observed mtime and a best-effort status row.
+//! - report the newest observed edit and a best-effort status row.
 //!
 //! Rationale: the spec store is a best-effort source. Its absence must only
 //! produce a missing-source warning, so this reader returns a `SourceRead` and
@@ -44,13 +44,21 @@ pub fn read(context: &ReadContext, evaluation_date: NaiveDate) -> SourceRead<Spe
     };
 
     let changes = observe(
+        &context.repo_root,
         store.changes,
         "change",
         CHANGE_TITLES,
         true,
         evaluation_date,
     );
-    let specs = observe(store.specs, "spec", SPEC_TITLES, false, evaluation_date);
+    let specs = observe(
+        &context.repo_root,
+        store.specs,
+        "spec",
+        SPEC_TITLES,
+        false,
+        evaluation_date,
+    );
 
     let stale_count = changes.stale_count + specs.stale_count;
     let observed_at = newest(changes.observed_at, specs.observed_at);
@@ -86,8 +94,9 @@ struct Observed {
     observed_at: Option<DateTime<Utc>>,
 }
 
-/// Observe every directory in one subtree, keeping the newest mtime.
+/// Observe every directory in one subtree, keeping the newest edit.
 fn observe(
+    repo: &Path,
     directories: Vec<PathBuf>,
     status: &str,
     titles: (&str, &str),
@@ -96,7 +105,7 @@ fn observe(
 ) -> Observed {
     let mut observed = Observed::default();
     for directory in directories {
-        let newest = newest_mtime(&directory);
+        let newest = newest_edit(repo, &directory);
         if let Some(mtime) = newest {
             observed.observed_at = Some(
                 observed
@@ -133,6 +142,39 @@ fn entry_item(
         reason: None,
         confirmed_at: None,
     }
+}
+
+/// The newest edit of a change or spec directory.
+///
+/// Tracked directories date from their last commit: mtimes are checkout-local
+/// (a fresh clone stamps every file with the clone moment), which made
+/// committed renders drift against fresh checkouts — the same content read as
+/// "changed 9 days ago" on the render machine and "0 days ago" on a clone.
+/// A directory that exists only in the working tree is untracked, so `git
+/// log` yields nothing and the mtime remains the observation.
+fn newest_edit(repo: &Path, directory: &Path) -> Option<DateTime<Utc>> {
+    git_last_commit_date(repo, directory).or_else(|| newest_mtime(directory))
+}
+
+/// The committer date of the last commit touching `path`, in UTC.
+///
+/// `None` outside a repository or for paths git does not track, so the mtime
+/// fallback stays in charge of working-tree-only content.
+fn git_last_commit_date(repo: &Path, path: &Path) -> Option<DateTime<Utc>> {
+    let output = std::process::Command::new("git")
+        .arg("-C")
+        .arg(repo)
+        .args(["log", "-1", "--format=%cI", "--"])
+        .arg(path)
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let stamp = String::from_utf8_lossy(&output.stdout);
+    DateTime::parse_from_rfc3339(stamp.trim())
+        .ok()
+        .map(|date| date.with_timezone(&Utc))
 }
 
 /// Newest of two optionally observed mtimes.

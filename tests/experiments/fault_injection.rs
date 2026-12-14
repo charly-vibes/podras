@@ -160,11 +160,7 @@ fn edited_spec_advances_observed_freshness() {
         "2026-11-17T00:00:00Z",
     );
     repo.spec_change("read-path", "# Read path\n");
-    repo.set_mtime(
-        "openspec/changes/read-path/proposal.md",
-        "2026-10-01T00:00:00Z",
-    );
-    repo.commit_at("2026-11-17T00:00:00Z", "podras-a: read path");
+    repo.commit_at("2026-10-01T00:00:00Z", "podras-a: read path");
 
     let first = brief_data(&repo);
     let first_spec = source(&first, "openspec");
@@ -174,17 +170,14 @@ fn edited_spec_advances_observed_freshness() {
             .as_str()
             .unwrap_or_default()
             .starts_with("2026-10-01"),
-        "first observation reads the proposal mtime: {first_spec}"
+        "first observation dates the last commit touching the change: {first_spec}"
     );
 
     repo.write(
         "openspec/changes/read-path/proposal.md",
         "# Read path\n\nEdited after the first observation.\n",
     );
-    repo.set_mtime(
-        "openspec/changes/read-path/proposal.md",
-        "2026-11-17T00:00:00Z",
-    );
+    repo.commit_at("2026-11-17T00:00:00Z", "podras-a: read path edited");
 
     let second = brief_data(&repo);
     let second_spec = source(&second, "openspec");
@@ -194,7 +187,7 @@ fn edited_spec_advances_observed_freshness() {
             .as_str()
             .unwrap_or_default()
             .starts_with("2026-11-17"),
-        "second observation advances to the edited mtime: {second_spec}"
+        "the committed edit advances the observation: {second_spec}"
     );
     assert_ne!(
         first_spec["observed_at"], second_spec["observed_at"],

@@ -91,6 +91,40 @@ fn seeded_repo() -> TempRepo {
 }
 
 #[test]
+fn tracked_changes_date_from_the_commit_not_the_checkout_mtime() {
+    // A fresh clone stamps every file with the checkout moment; the reader
+    // must date a tracked change from its commit, or committed renders drift
+    // against every clone.
+    let repo = seeded_repo();
+    repo.write(
+        "openspec/changes/committed-change/proposal.md",
+        "# Committed change\n",
+    );
+    repo.commit_at("2026-10-01T00:00:00Z", "committed change");
+    // Freshen the checkout mtime the way a clone would.
+    set_mtime(
+        &repo,
+        "openspec/changes/committed-change",
+        "2026-10-30T12:00:00Z",
+    );
+
+    let reading = specs::read(&context(&repo), as_of());
+    let item = reading
+        .data
+        .as_ref()
+        .expect("the store with a committed change reads as present")
+        .changes
+        .iter()
+        .find(|item| item.id == "committed-change")
+        .expect("the committed change is enumerated");
+    assert_eq!(
+        item.age_days,
+        Some(31),
+        "age comes from the commit date (2026-10-01), not the checkout mtime"
+    );
+}
+
+#[test]
 fn specs_reader_reads_changes_and_specs() {
     let repo = seeded_repo();
 
