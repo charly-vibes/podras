@@ -50,7 +50,7 @@ pub(crate) fn harvest_json(repo: &common::TempRepo) -> Value {
 
 /// Run `harvest` and return its narrative render.
 fn narrate(repo: &common::TempRepo) -> String {
-    let output = podras_in(repo, &["harvest", "--as-of", AS_OF])
+    let output = podras_in(repo, &["harvest", "--human", "--as-of", AS_OF])
         .success()
         .get_output()
         .stdout

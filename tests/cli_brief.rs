@@ -140,3 +140,95 @@ fn missing_beads_still_exits_zero_with_warning() {
         "missing beads must emit a warning: {warnings:?}"
     );
 }
+
+/// Run a verb with piped stdout (no explicit format flag) and return stdout.
+fn piped(repo: &common::TempRepo, args: &[&str]) -> String {
+    let output = podras_in(repo, args).success().get_output().stdout.clone();
+    String::from_utf8(output).expect("stdout is UTF-8")
+}
+
+/// A minimal valid roadmap file so `podras roadmap` renders at all.
+const ROADMAP_TOML: &str = "[identity]\npath = \"README.md#why\"\nlast_reviewed = \"2026-11-01\"\n\n[[bets]]\nid = \"read-path\"\ntitle = \"Read path\"\noutcome = \"The bet lands\"\nhorizon = \"now\"\nappetite_weeks = 6\nowner = \"charly\"\nstatus = \"shaping\"\nadmitted_at = \"2026-11-01\"\nlast_reviewed = \"2026-11-01\"\n";
+
+#[test]
+fn piped_brief_defaults_to_envelope() {
+    let repo = populated();
+
+    let stdout = piped(&repo, &["brief"]);
+
+    let envelope: Value = serde_json::from_str(stdout.trim())
+        .expect("piped brief defaults to a JSON envelope, not narrative");
+    assert_eq!(envelope["ok"], true, "success envelope: {envelope}");
+}
+
+#[test]
+fn piped_lens_verbs_default_to_envelope() {
+    let roadmap = common::TempRepo::new();
+    roadmap.roadmap(ROADMAP_TOML);
+    let capabilities = populated();
+    let harvest = populated();
+
+    for (verb, repo) in [
+        ("roadmap", &roadmap),
+        ("capabilities", &capabilities),
+        ("harvest", &harvest),
+    ] {
+        let stdout = piped(repo, &[verb]);
+        let envelope: Value = serde_json::from_str(stdout.trim())
+            .unwrap_or_else(|error| panic!("{verb} piped defaults to an envelope: {error}"));
+        assert_eq!(envelope["ok"], true, "{verb} success envelope: {envelope}");
+    }
+}
+
+#[test]
+fn write_envelope_splits_streams() {
+    let repo = populated();
+
+    let asserted = podras_in(&repo, &["brief", "--write"]).success();
+    let output = asserted.get_output();
+    let stdout = String::from_utf8(output.stdout.clone()).expect("stdout is UTF-8");
+    let stderr = String::from_utf8(output.stderr.clone()).expect("stderr is UTF-8");
+
+    let envelope: Value = serde_json::from_str(stdout.trim())
+        .expect("piped brief --write keeps the JSON envelope on stdout");
+    assert_eq!(envelope["ok"], true, "success envelope: {envelope}");
+    assert!(
+        stderr.contains("wrote BRIEF.md, BRIEF.json"),
+        "the write report moves to stderr: {stderr}"
+    );
+
+    // The committed renders match a fresh render of the same inputs; the
+    // output directory must already exist.
+    std::fs::create_dir(repo.root().join("fresh")).expect("create fresh output directory");
+    piped(&repo, &["brief", "--write", "--out-dir", "fresh"]);
+    assert_eq!(
+        repo.read("BRIEF.md"),
+        repo.read("fresh/BRIEF.md"),
+        "committed render matches a fresh render"
+    );
+    let written: Value =
+        serde_json::from_str(&repo.read("BRIEF.json")).expect("BRIEF.json is valid JSON");
+    let fresh: Value = serde_json::from_str(&repo.read("fresh/BRIEF.json"))
+        .expect("fresh BRIEF.json is valid JSON");
+    assert_eq!(
+        written.get("schema_version"),
+        fresh.get("schema_version"),
+        "committed payload matches a fresh render: {written}"
+    );
+}
+
+#[test]
+fn human_overrides_auto_detect() {
+    let repo = populated();
+
+    let stdout = piped(&repo, &["brief", "--human"]);
+
+    assert!(
+        stdout.starts_with("# Project status brief"),
+        "piped --human prints the narrative, not an envelope: {stdout}"
+    );
+    assert!(
+        serde_json::from_str::<Value>(stdout.trim()).is_err(),
+        "narrative output is never a JSON envelope"
+    );
+}

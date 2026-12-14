@@ -246,7 +246,7 @@ fn roadmap_determinism() {
 #[test]
 fn roadmap_cold_return() {
     let repo = cold_return_repo();
-    let lens = stdout(&repo, &["roadmap", "--as-of", AS_OF]);
+    let lens = stdout(&repo, &["roadmap", "--human", "--as-of", AS_OF]);
 
     // A stranger has only this render: no brief, no tracker, no repository.
     let now = body(&lens, "Now");
@@ -382,7 +382,7 @@ fn roadmap_no_go_discipline() {
     );
 
     // The narrative marks the same candidate and nothing else changed.
-    let lens = stdout(&repo, &["roadmap", "--as-of", AS_OF]);
+    let lens = stdout(&repo, &["roadmap", "--human", "--as-of", AS_OF]);
     let rendered = body(&lens, "Warnings");
     let line = rendered
         .lines()

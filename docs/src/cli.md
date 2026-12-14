@@ -8,6 +8,8 @@ Per-repository project status brief for humans and AI agents
 Usage: podras <COMMAND>
 ```
 
+Global format flags: with neither `--json` nor `--human`, the lens verbs auto-detect — piped or redirected stdout gets the JSON envelope, a TTY gets the narrative. Pass `--human` for narrative output when piped. In JSON mode, `--write` prints its report to stderr so stdout carries only the envelope.
+
 ## `podras brief`
 
 Render the project status brief.

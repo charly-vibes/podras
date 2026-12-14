@@ -140,7 +140,7 @@ fn lens_separate_from_now_lens() {
     // in the lens.
     let lens = roadmap_narrative(&repo);
     assert_eq!(headings(&lens), HEADINGS.to_vec());
-    let brief = stdout(&repo, &["brief", "--as-of", AS_OF]);
+    let brief = stdout(&repo, &["brief", "--human", "--as-of", AS_OF]);
     assert!(
         brief.contains("## Focus"),
         "the brief keeps its own focus section: {brief}"
@@ -1198,7 +1198,7 @@ fn roadmap_warnings_not_verdict() {
     );
 
     // Exit code is always zero, narrative and envelope.
-    stdout(&with_lens, &["roadmap", "--as-of", AS_OF]);
+    stdout(&with_lens, &["roadmap", "--human", "--as-of", AS_OF]);
 
     // Terminal bets never fire `horizon_epic_mismatch`, even with a closed
     // epic under `later`; only `committed`, `building`, and `shipped` bets owe
@@ -1619,8 +1619,8 @@ fn stale_enforced_by_ref_is_flagged() {
         roadmap_data(&plain)["health"],
         "the advisory never moves the health verdict"
     );
-    stdout(&stale, &["roadmap", "--as-of", AS_OF]);
-    stdout(&stale, &["brief", "--as-of", AS_OF]);
+    stdout(&stale, &["roadmap", "--human", "--as-of", AS_OF]);
+    stdout(&stale, &["brief", "--human", "--as-of", AS_OF]);
 
     // First-segment resolution: the change id before the `/` is known.
     let by_change = invariants_fixture(std::slice::from_ref(&invariant), &["claims-adjudication"]);
@@ -1674,7 +1674,7 @@ fn roadmap_read_only() {
     let repo = full_fixture();
     let before = repo.tree_snapshot();
 
-    stdout(&repo, &["roadmap", "--as-of", AS_OF]);
+    stdout(&repo, &["roadmap", "--human", "--as-of", AS_OF]);
     stdout(&repo, &["roadmap", "--json", "--as-of", AS_OF]);
     stdout(&repo, &["brief", "--json", "--as-of", AS_OF]);
 
@@ -1692,6 +1692,7 @@ fn roadmap_read_only() {
         &repo,
         &[
             "roadmap",
+            "--human",
             "--write",
             "--out-dir",
             external_path,
@@ -1802,7 +1803,7 @@ fn roadmap_read_only() {
 
     // --write in the repository root adds exactly the pair and rewrites
     // nothing else.
-    let printed = stdout(&repo, &["roadmap", "--write", "--as-of", AS_OF]);
+    let printed = stdout(&repo, &["roadmap", "--human", "--write", "--as-of", AS_OF]);
     assert_eq!(printed, "wrote ROADMAP.md, ROADMAP.json");
 
     let after = repo.tree_snapshot();
@@ -1874,7 +1875,7 @@ fn roadmap_read_only() {
         vec!["beads", "git", "openspec", "whisper", "curation"],
         "degrading the lens invents no sixth source: {envelope}"
     );
-    stdout(&malformed, &["brief", "--as-of", AS_OF]);
+    stdout(&malformed, &["brief", "--human", "--as-of", AS_OF]);
     let failed =
         fixtures::podras_in(&malformed, &["roadmap", "--json", "--as-of", AS_OF]).failure();
     let stderr =

@@ -62,7 +62,7 @@ fn closed_focus_is_flagged_and_stays_listed() {
     );
     assert_ne!(health["status"], "green", "signals are never green");
 
-    let markdown = stdout(&repo, &["brief", "--as-of", AS_OF]);
+    let markdown = stdout(&repo, &["brief", "--human", "--as-of", AS_OF]);
     let rendered = section(&markdown, "Health + confidence");
     assert!(
         rendered.contains("focus closed"),
@@ -138,7 +138,7 @@ fn missing_beads_degrades_without_fabricating_focus() {
             .is_empty()
     );
 
-    let markdown = stdout(&repo, &["brief", "--as-of", AS_OF]);
+    let markdown = stdout(&repo, &["brief", "--human", "--as-of", AS_OF]);
     let sources = section(&markdown, "Sources & freshness");
     assert!(
         sources.contains("| beads | missing |"),
@@ -260,7 +260,7 @@ fn aged_beads_export_is_stale_and_downgrades_green() {
         "the downgrade names the stale mandatory source: {health}"
     );
 
-    let markdown = stdout(&repo, &["brief", "--as-of", AS_OF]);
+    let markdown = stdout(&repo, &["brief", "--human", "--as-of", AS_OF]);
     let verdict = assert_health_not_green(&markdown);
     assert!(
         verdict.contains("**amber**"),

@@ -14,6 +14,8 @@ use std::process::ExitCode;
 use clap::{Args, Parser, Subcommand};
 use miette::Report;
 
+use genesis::guide::OutputFormat;
+
 #[derive(Debug, Parser)]
 #[command(
     name = "podras",
@@ -274,34 +276,27 @@ fn run(cli: Cli) -> miette::Result<()> {
     } = cli;
     let format = format.format();
     let verbosity = verbose.verbosity();
+    // Effective JSON mode for the lens verbs: the already-resolved format
+    // folds `--json`, `--human`, and the non-TTY auto-detect together, so a
+    // piped run emits envelopes by default and global `--human` forces the
+    // narrative back on stdout.
+    let json = format == OutputFormat::Json;
     match command {
         Command::Brief(args) => {
             let repo = repository()?;
-            podras::commands::brief(
-                &repo,
-                args.json,
-                args.write,
-                args.as_of,
-                args.out_dir.as_deref(),
-            )
-            .map_err(into_report)
+            podras::commands::brief(&repo, json, args.write, args.as_of, args.out_dir.as_deref())
+                .map_err(into_report)
         }
         Command::Roadmap(args) => {
             let repo = repository()?;
-            podras::commands::roadmap(
-                &repo,
-                args.json,
-                args.write,
-                args.as_of,
-                args.out_dir.as_deref(),
-            )
-            .map_err(into_report)
+            podras::commands::roadmap(&repo, json, args.write, args.as_of, args.out_dir.as_deref())
+                .map_err(into_report)
         }
         Command::Capabilities(args) => {
             let repo = repository()?;
             podras::commands::capabilities(
                 &repo,
-                args.json,
+                json,
                 args.write,
                 args.as_of,
                 args.schema,
@@ -311,7 +306,7 @@ fn run(cli: Cli) -> miette::Result<()> {
         }
         Command::Harvest(args) => {
             let repo = repository()?;
-            podras::commands::harvest(&repo, args.json, args.as_of).map_err(into_report)
+            podras::commands::harvest(&repo, json, args.as_of).map_err(into_report)
         }
         Command::Focus { id } => {
             let repo = repository()?;

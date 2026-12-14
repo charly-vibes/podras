@@ -97,7 +97,7 @@ pub(crate) fn brief_data(repo: &TempRepo) -> Value {
 
 /// Run the roadmap narrative pinned to the fixture date.
 pub(crate) fn roadmap_narrative(repo: &TempRepo) -> String {
-    stdout(repo, &["roadmap", "--as-of", AS_OF])
+    stdout(repo, &["roadmap", "--human", "--as-of", AS_OF])
 }
 
 /// The brief's reader output for the fixture repository.

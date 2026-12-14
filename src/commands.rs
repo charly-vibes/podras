@@ -88,6 +88,15 @@ pub fn roadmap(
         crate::write::write_roadmap_renders_to(target, &brief)?;
     }
     if json {
+        if write {
+            print_pair_written(
+                out_dir.is_some(),
+                target,
+                crate::write::ROADMAP_MARKDOWN_FILE,
+                crate::write::ROADMAP_JSON_FILE,
+                true,
+            )?;
+        }
         return print_envelope(&brief);
     }
     if write {
@@ -96,6 +105,7 @@ pub fn roadmap(
             target,
             crate::write::ROADMAP_MARKDOWN_FILE,
             crate::write::ROADMAP_JSON_FILE,
+            false,
         );
     }
     println!("{}", crate::render::roadmap::render(&brief)?.trim_end());
@@ -141,6 +151,15 @@ pub fn capabilities(
         crate::write::write_capabilities_renders_to(target, &lens)?;
     }
     if json {
+        if write {
+            print_pair_written(
+                out_dir.is_some(),
+                target,
+                crate::capabilities::render::MARKDOWN_FILE,
+                crate::capabilities::render::JSON_FILE,
+                true,
+            )?;
+        }
         println!(
             "{}",
             crate::capabilities::render::to_json(&lens)?.trim_end()
@@ -153,6 +172,7 @@ pub fn capabilities(
             target,
             crate::capabilities::render::MARKDOWN_FILE,
             crate::capabilities::render::JSON_FILE,
+            false,
         );
     }
     println!(
@@ -239,6 +259,15 @@ fn emit_brief(
         crate::write::write_renders_to(repo, target, brief, reentry)?;
     }
     if json {
+        if write {
+            print_pair_written(
+                out_dir.is_some(),
+                target,
+                crate::write::MARKDOWN_FILE,
+                crate::write::JSON_FILE,
+                true,
+            )?;
+        }
         return print_envelope(brief);
     }
     if write {
@@ -260,19 +289,34 @@ fn print_written(named: bool, target: &Path) -> Result<()> {
         target,
         crate::write::MARKDOWN_FILE,
         crate::write::JSON_FILE,
+        false,
     )
 }
 
 /// Print two written artifact names, prefixing the directory when named.
-fn print_pair_written(named: bool, target: &Path, markdown: &str, json: &str) -> Result<()> {
-    if named {
-        println!(
+///
+/// In JSON mode the report goes to stderr so piped stdout carries only the
+/// envelope; Human mode keeps it on stdout.
+fn print_pair_written(
+    named: bool,
+    target: &Path,
+    markdown: &str,
+    json: &str,
+    json_mode: bool,
+) -> Result<()> {
+    let line = if named {
+        format!(
             "wrote {}, {}",
             target.join(markdown).display(),
             target.join(json).display()
-        );
+        )
     } else {
-        println!("wrote {markdown}, {json}");
+        format!("wrote {markdown}, {json}")
+    };
+    if json_mode {
+        eprintln!("{line}");
+    } else {
+        println!("{line}");
     }
     Ok(())
 }

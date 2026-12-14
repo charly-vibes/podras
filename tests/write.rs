@@ -153,7 +153,7 @@ fn whisper_privacy() {
         "the whisper source row keeps its observation instant"
     );
 
-    let on_demand = stdout(&repo, &["brief"]);
+    let on_demand = stdout(&repo, &["brief", "--human"]);
     assert!(
         on_demand.contains(&format!("Re-entry: {SECRET}")),
         "on-demand output shows the private next action: {on_demand}"
@@ -186,7 +186,7 @@ fn write_reports_written_paths() {
     let repo = common::TempRepo::new();
     whisper_fixture(&repo, false);
 
-    let printed = stdout(&repo, &["brief", "--write"]);
+    let printed = stdout(&repo, &["brief", "--human", "--write"]);
 
     assert_eq!(
         printed.trim_end(),
