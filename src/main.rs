@@ -97,9 +97,6 @@ struct FeedbackCliArgs {
 
 #[derive(Debug, Args)]
 struct BriefArgs {
-    /// Emit the typed JSON envelope.
-    #[arg(long)]
-    json: bool,
     /// Write BRIEF.md and BRIEF.json.
     #[arg(long)]
     write: bool,
@@ -131,9 +128,6 @@ struct BriefArgs {
 
 #[derive(Debug, Args)]
 struct RoadmapArgs {
-    /// Emit the typed JSON envelope.
-    #[arg(long)]
-    json: bool,
     /// Write ROADMAP.md and ROADMAP.json.
     #[arg(long)]
     write: bool,
@@ -147,9 +141,6 @@ struct RoadmapArgs {
 
 #[derive(Debug, Args)]
 struct CapabilitiesArgs {
-    /// Emit the typed JSON envelope.
-    #[arg(long)]
-    json: bool,
     /// Write CAPABILITIES.md and CAPABILITIES.json.
     #[arg(long)]
     write: bool,
@@ -166,9 +157,6 @@ struct CapabilitiesArgs {
 
 #[derive(Debug, Args)]
 struct HarvestArgs {
-    /// Emit the typed JSON envelope.
-    #[arg(long)]
-    json: bool,
     /// Pin the evaluation date (YYYY-MM-DD).
     #[arg(long, value_parser = clap::value_parser!(chrono::NaiveDate))]
     as_of: Option<chrono::NaiveDate>,
@@ -305,7 +293,15 @@ fn run(cli: Cli) -> miette::Result<ExitCode> {
     if let Command::Brief(args) = &command
         && args.check
     {
-        let repo = repository()?;
+        // Repository resolution failure is a dependency error, so the gate
+        // owns its 2-class here instead of run()'s catch-all exit 1.
+        let repo = match repository() {
+            Ok(repo) => repo,
+            Err(report) => {
+                eprintln!("{report:?}");
+                return Ok(ExitCode::from(podras::commands::DRIFT_USAGE));
+            }
+        };
         return podras::commands::brief_check(&repo, args.date)
             .map(ExitCode::from)
             .map_err(into_report);
@@ -315,7 +311,13 @@ fn run(cli: Cli) -> miette::Result<ExitCode> {
     if let Command::Brief(args) = &command
         && args.fresh.is_some()
     {
-        let repo = repository()?;
+        let repo = match repository() {
+            Ok(repo) => repo,
+            Err(report) => {
+                eprintln!("{report:?}");
+                return Ok(ExitCode::from(podras::commands::FRESH_USAGE));
+            }
+        };
         return podras::commands::brief_fresh(
             &repo,
             args.fresh.as_deref().unwrap_or(&[]),

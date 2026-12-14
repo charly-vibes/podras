@@ -1,24 +1,24 @@
 {
   "ok": true,
-  "envelope_version": "0.4.0",
+  "envelope_version": "0.1",
   "cli_version": "0.4.0",
   "envelope_kind": "ok",
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-14T20:41:24.227554176Z",
+    "generated_at": "2026-12-14T20:52:54.410754057Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-14T20:41:09Z",
+        "observed_at": "2026-12-14T20:42:27Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-14T20:40:55Z",
+        "observed_at": "2026-12-14T20:42:33Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -79,6 +79,18 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "b5e4d2fbe1989ca86e1d09a08b4641637079d5c3",
+        "committed_at": "2026-12-14T20:42:33Z",
+        "subject": "chore(bd): roe close evidence with landing sha",
+        "outcome": null
+      },
+      {
+        "sha": "6d37445358cdddd4cf7c394c3de9a9c4e64d6946",
+        "committed_at": "2026-12-14T20:41:33Z",
+        "subject": "chore(gates): regenerate renders at recorded clock; export tracker",
+        "outcome": null
+      },
+      {
         "sha": "589571e6599845a634dc2a4279f4e9de4e868b76",
         "committed_at": "2026-12-14T20:40:55Z",
         "subject": "feat(brief): podras brief --fresh — source-currency gate (podras-roe)",
@@ -94,18 +106,6 @@
         "sha": "1708fdd16722923c8d0877ab6b4e2f9af48d4ba4",
         "committed_at": "2026-12-14T20:21:31Z",
         "subject": "feat(brief): piped lens verbs default to JSON envelope (podras-bap)",
-        "outcome": null
-      },
-      {
-        "sha": "e7b0750804a2013dd858f95d61964f860cde2dcf",
-        "committed_at": "2026-12-14T20:14:04Z",
-        "subject": "chore(tests): apply cargo fmt to agents_doc tests",
-        "outcome": null
-      },
-      {
-        "sha": "afc6176f85a7e4ca7c4c8dcd48f810123ad075a0",
-        "committed_at": "2026-12-14T20:13:41Z",
-        "subject": "chore(tests): satisfy clippy 1.100 — needless borrows, unused import",
         "outcome": null
       }
     ],
@@ -128,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 122
+        "recent": 124
       }
     },
-    "head_sha": "589571e6599845a634dc2a4279f4e9de4e868b76",
-    "source_hash": "55ef08159b6f3d7e8e058c5d5622da388f6d58c59bb8e20c0e2761b64fb793b4",
+    "head_sha": "b5e4d2fbe1989ca86e1d09a08b4641637079d5c3",
+    "source_hash": "47581ffa96e658eeb37ea1ba0b2ed818c8bdc24f39ded70a4c3f59efb8ce5a09",
     "warnings": [],
     "roadmap": {
       "identity": {

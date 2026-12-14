@@ -333,6 +333,33 @@ fn drift_gate_uses_recorded_as_of() {
     );
 }
 
+#[test]
+fn check_outside_a_repository_exits_2() {
+    // Repository resolution failure is a dependency error: the gate owns the
+    // 2-class, matching the delegation wrapper it replaced.
+    let outside = std::env::temp_dir().join(format!(
+        "podras-check-outside-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("system clock is after the epoch")
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(&outside).expect("create a non-repository scratch directory");
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_podras"))
+        .args(["brief", "--check"])
+        .current_dir(&outside)
+        .output()
+        .expect("run podras brief --check outside a repository");
+    std::fs::remove_dir_all(&outside).ok();
+    assert_eq!(
+        output.status.code(),
+        Some(2),
+        "outside a repository the gate exits 2: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
 /// A fixture with one committed brief pair and a committed capabilities pair.
 fn capabilities_committed_repo() -> common::TempRepo {
     let repo = common::TempRepo::new();
@@ -384,6 +411,10 @@ fn drift_gate_covers_committed_capabilities_pair() {
     assert!(
         drifted_text.contains("CAPABILITIES.md"),
         "the failed gate names the drifted artifact: {drifted_text}"
+    );
+    assert!(
+        drifted_text.contains("podras capabilities --write"),
+        "the drift hint names the capabilities verb: {drifted_text}"
     );
 
     // Regenerating restores the pass.

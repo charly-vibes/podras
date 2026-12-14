@@ -27,7 +27,7 @@ Exit 0 always; the envelope carries warnings, never failures, for missing best-e
 
 ### `--check`: the committed-render drift gate
 
-`podras brief --check` regenerates the committed renders into a temporary directory and compares content, never writing the tree. Exit codes: `0` on match, `1` on drift (stderr names the divergent artifact), `2` on usage or dependency errors. Stdout stays empty on success, so the verb composes directly in hooks and CI:
+`podras brief --check` regenerates the committed renders into a temporary directory and compares content, never writing the tree. Exit codes: `0` on match, `1` on drift (stderr names the divergent artifact), `2` on usage or dependency errors — including running outside a podras repository. With no committed renders at all the gate exits `0` with a note on stderr. Stdout stays empty on every exit path, so the verb composes directly in hooks and CI:
 
 ```
 podras brief --check
@@ -37,7 +37,7 @@ The evaluation date resolves per render: the explicit `[DATE]` argument, then `P
 
 ### `--fresh`: the source-currency gate
 
-`podras brief --fresh` judges how recent each selected source's last observation is, using the same declared thresholds as the brief (beads and git 7 days, openspec, whisper, and curation 14) and the same per-source `staleness` results the envelope carries — no separate freshness logic. With no `SOURCE` arguments all five declared sources (`beads`, `git`, `openspec`, `whisper`, `curation`) are judged; naming sources narrows the set, for wiring sites where one source's lag is expected. `--as-of` pins the evaluation date for deterministic re-checks. `--fresh` conflicts with `--write`, `--out-dir`, `--check`, and `--json`, renders nothing, and keeps stdout empty so gates compose in hooks.
+`podras brief --fresh` judges how recent each selected source's last observation is, using the same declared thresholds as the brief (beads and git 7 days, openspec, whisper, and curation 14) and the same per-source `staleness` results the envelope carries — no separate freshness logic. With no `SOURCE` arguments all five declared sources (`beads`, `git`, `openspec`, `whisper`, `curation`) are judged; naming sources narrows the set, for wiring sites where one source's lag is expected. `--as-of` pins the evaluation date for deterministic re-checks. `--fresh` conflicts with `--write`, `--out-dir`, `--check`, and `--json`, renders nothing, and keeps stdout empty so gates compose in hooks. Everything after `--fresh` parses as a source name — a date-like token is rejected as unknown; pass evaluation dates through `--as-of`.
 
 Exit codes: `0` when every selected source is fresh, `1` when one is stale (stderr names the source, its observed date, the threshold, and the refresh command), `2` on usage errors or when a selected source cannot be evaluated — an undeclared name, or a source with no readable data (`unknown`, not `stale`):
 

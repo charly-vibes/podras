@@ -18,13 +18,24 @@ use crate::model::Brief;
 /// JSON Schema dialect emitted for the brief payload.
 const JSON_SCHEMA_2020_12: &str = "https://json-schema.org/draft/2020-12/schema";
 
+/// The envelope contract version podras emits, independent of
+/// `CARGO_PKG_VERSION`.
+///
+/// genesis lets each tool version its envelope independently, and podras's
+/// wrapper is stable across CLI releases: consumers parse the payload, not the
+/// wrapper, and stamping the CLI version here made committed renders drift
+/// against renders from other podras builds (the field changed on every
+/// version bump). The stamp only moves when the wrapper contract itself
+/// changes.
+const ENVELOPE_CONTRACT_VERSION: &str = "0.1";
+
 /// Build the agent envelope for a brief.
 ///
 /// The payload is the brief itself; the wrapper carries no warnings or hints,
 /// because every warning is a typed field inside the brief.
 pub fn envelope(brief: &Brief) -> Result<Envelope<Brief>> {
     Ok(Envelope::success(
-        env!("CARGO_PKG_VERSION"),
+        ENVELOPE_CONTRACT_VERSION,
         env!("CARGO_PKG_VERSION"),
         EnvelopeKind::Ok,
         brief.clone(),

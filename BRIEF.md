@@ -30,12 +30,12 @@ none
 
 ## Recent
 
+- b5e4d2fbe1989ca86e1d09a08b4641637079d5c3 chore(bd): roe close evidence with landing sha (2026-12-14T20:42:33Z)
+- 6d37445358cdddd4cf7c394c3de9a9c4e64d6946 chore(gates): regenerate renders at recorded clock; export tracker (2026-12-14T20:41:33Z)
 - 589571e6599845a634dc2a4279f4e9de4e868b76 feat(brief): podras brief --fresh — source-currency gate (podras-roe) (2026-12-14T20:40:55Z)
 - ec07feea141584c099da2ca390022e15d5b6f99d feat(brief): podras brief --check — committed-render drift gate (podras-ebn) (2026-12-14T20:36:22Z)
 - 1708fdd16722923c8d0877ab6b4e2f9af48d4ba4 feat(brief): piped lens verbs default to JSON envelope (podras-bap) (2026-12-14T20:21:31Z)
-- e7b0750804a2013dd858f95d61964f860cde2dcf chore(tests): apply cargo fmt to agents_doc tests (2026-12-14T20:14:04Z)
-- afc6176f85a7e4ca7c4c8dcd48f810123ad075a0 chore(tests): satisfy clippy 1.100 — needless borrows, unused import (2026-12-14T20:13:41Z)
-(122 more omitted)
+(124 more omitted)
 
 ## Health + confidence
 
@@ -47,12 +47,12 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-12-14T20:41:09Z | fresh | none |
-| git | present | 2026-12-14T20:40:55Z | fresh | none |
+| beads | present | 2026-12-14T20:42:27Z | fresh | none |
+| git | present | 2026-12-14T20:42:33Z | fresh | none |
 | openspec | present | 2026-12-14T20:40:08Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-14T20:41:24Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-14T20:52:54Z; per-source observed_at and staleness are listed above.

@@ -179,7 +179,7 @@ pub const FRESH_USAGE: u8 = 2;
 pub fn brief_fresh(repo: &Path, selected: &[String], as_of_arg: Option<NaiveDate>) -> Result<u8> {
     let mut names: Vec<crate::model::SourceName> = Vec::with_capacity(selected.len());
     for raw in selected {
-        match parse_source_name(raw) {
+        match crate::model::SourceName::parse(raw) {
             Some(name) => names.push(name),
             None => {
                 eprintln!(
@@ -203,7 +203,7 @@ pub fn brief_fresh(repo: &Path, selected: &[String], as_of_arg: Option<NaiveDate
         if row.staleness == crate::model::Staleness::Unknown {
             eprintln!(
                 "{BRIEF_FRESH_PREFIX} unknown source: {} has no readable data; cannot judge freshness",
-                source_label(row.name)
+                row.name.label()
             );
             return Ok(FRESH_USAGE);
         }
@@ -214,7 +214,7 @@ pub fn brief_fresh(repo: &Path, selected: &[String], as_of_arg: Option<NaiveDate
                 .format("%Y-%m-%d");
             eprintln!(
                 "{BRIEF_FRESH_PREFIX} stale: {} observed_at {observed} exceeds its {}-day horizon; refresh with: {}",
-                source_label(row.name),
+                row.name.label(),
                 crate::freshness::horizon_days(row.name),
                 crate::freshness::refresh_hint(row.name),
             );
@@ -222,29 +222,6 @@ pub fn brief_fresh(repo: &Path, selected: &[String], as_of_arg: Option<NaiveDate
         }
     }
     Ok(FRESH_PASS)
-}
-
-/// Parse one `--fresh` argument against the declared source names.
-fn parse_source_name(raw: &str) -> Option<crate::model::SourceName> {
-    match raw {
-        "beads" => Some(crate::model::SourceName::Beads),
-        "git" => Some(crate::model::SourceName::Git),
-        "openspec" => Some(crate::model::SourceName::Openspec),
-        "whisper" => Some(crate::model::SourceName::Whisper),
-        "curation" => Some(crate::model::SourceName::Curation),
-        _ => None,
-    }
-}
-
-/// The snake_case label of a declared source, as the envelope serializes it.
-fn source_label(source: crate::model::SourceName) -> &'static str {
-    match source {
-        crate::model::SourceName::Beads => "beads",
-        crate::model::SourceName::Git => "git",
-        crate::model::SourceName::Openspec => "openspec",
-        crate::model::SourceName::Whisper => "whisper",
-        crate::model::SourceName::Curation => "curation",
-    }
 }
 
 /// Resolve one gate's evaluation date: the explicit date, else
@@ -337,7 +314,13 @@ fn gate_brief_pair(
     if committed_json != regenerated_json {
         drifted.push(json_name);
     }
-    report_pair_verdict(markdown_name, json_name, &drifted, &as_of);
+    report_pair_verdict(
+        markdown_name,
+        json_name,
+        &drifted,
+        &as_of,
+        "podras brief --write",
+    );
     Ok(if drifted.is_empty() {
         DRIFT_MATCH
     } else {
@@ -401,7 +384,13 @@ fn gate_caps_pair(
     if committed_json != regenerated_json {
         drifted.push(json_name);
     }
-    report_pair_verdict(markdown_name, json_name, &drifted, &as_of);
+    report_pair_verdict(
+        markdown_name,
+        json_name,
+        &drifted,
+        &as_of,
+        "podras capabilities --write",
+    );
     Ok(if drifted.is_empty() {
         DRIFT_MATCH
     } else {
@@ -410,9 +399,15 @@ fn gate_caps_pair(
 }
 
 /// Report the gate verdict on stderr: the match line, or every divergent
-/// artifact plus the re-render hint. Stdout stays empty either way so gates
-/// compose in hooks.
-fn report_pair_verdict(markdown: &str, json: &str, drifted: &[&str], as_of: &NaiveDate) {
+/// artifact plus the re-render hint naming the verb that writes the pair.
+/// Stdout stays empty either way so gates compose in hooks.
+fn report_pair_verdict(
+    markdown: &str,
+    json: &str,
+    drifted: &[&str],
+    as_of: &NaiveDate,
+    remedy: &str,
+) {
     if drifted.is_empty() {
         eprintln!("{BRIEF_DRIFT_PREFIX} {markdown} and {json} match a fresh render at {as_of}");
         return;
@@ -420,7 +415,7 @@ fn report_pair_verdict(markdown: &str, json: &str, drifted: &[&str], as_of: &Nai
     for artifact in drifted {
         eprintln!("{BRIEF_DRIFT_PREFIX} {artifact} drifted from a fresh render at {as_of}");
     }
-    eprintln!("{BRIEF_DRIFT_PREFIX} re-run: podras brief --write --as-of {as_of}");
+    eprintln!("{BRIEF_DRIFT_PREFIX} re-run: {remedy} --as-of {as_of}");
 }
 
 /// Strip volatile and clone-local fields from a committed brief envelope.
@@ -513,16 +508,27 @@ struct TempGate(std::path::PathBuf);
 
 impl TempGate {
     fn new() -> Result<Self> {
-        let unique = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or_default();
-        let dir = std::env::temp_dir().join(format!(
-            "podras-brief-drift-{}-{unique}",
-            std::process::id()
-        ));
-        std::fs::create_dir_all(&dir).map_err(Error::Io)?;
-        Ok(Self(dir))
+        // Exclusive create (mktemp -d semantics): the directory is either
+        // brand-new or creation fails — a pre-existing or planted directory is
+        // never reused for regeneration output.
+        let pid = std::process::id();
+        for attempt in 0..8u32 {
+            let nanos = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or_default();
+            let dir =
+                std::env::temp_dir().join(format!("podras-brief-drift-{pid}-{nanos}-{attempt}"));
+            match std::fs::create_dir(&dir) {
+                Ok(()) => return Ok(Self(dir)),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(error) => return Err(Error::Io(error)),
+            }
+        }
+        Err(Error::Io(std::io::Error::new(
+            std::io::ErrorKind::AlreadyExists,
+            "could not create a unique temporary gate directory",
+        )))
     }
 
     fn path(&self) -> &Path {

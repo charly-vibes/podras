@@ -159,6 +159,10 @@ fn piped_brief_defaults_to_envelope() {
     let envelope: Value = serde_json::from_str(stdout.trim())
         .expect("piped brief defaults to a JSON envelope, not narrative");
     assert_eq!(envelope["ok"], true, "success envelope: {envelope}");
+    assert_eq!(
+        envelope["envelope_version"], "0.1",
+        "the envelope carries the contract version, not the CLI version: {envelope}"
+    );
 }
 
 #[test]
@@ -211,9 +215,16 @@ fn write_envelope_splits_streams() {
     let fresh: Value = serde_json::from_str(&repo.read("fresh/BRIEF.json"))
         .expect("fresh BRIEF.json is valid JSON");
     assert_eq!(
-        written.get("schema_version"),
-        fresh.get("schema_version"),
-        "committed payload matches a fresh render: {written}"
+        written["envelope_version"], fresh["envelope_version"],
+        "committed and fresh envelopes agree on the contract version"
+    );
+    assert_eq!(
+        written["data"]["schema_version"], fresh["data"]["schema_version"],
+        "committed payload matches a fresh render"
+    );
+    assert!(
+        written["data"]["schema_version"].is_string(),
+        "the payload schema_version is a real field, not a shared absence: {written}"
     );
 }
 

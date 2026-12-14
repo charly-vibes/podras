@@ -68,6 +68,27 @@ impl SourceName {
     /// Sources and warnings both sort by this order so two runs over identical
     /// inputs emit identical rows.
     pub const DECLARED: [SourceName; 5] = SourceName::ALL;
+    /// The snake_case label the envelope serializes for this source.
+    ///
+    /// Single source of truth for gate diagnostics and `--fresh` parsing; a
+    /// unit test locks it to the serde `snake_case` rename.
+    pub fn label(self) -> &'static str {
+        match self {
+            SourceName::Beads => "beads",
+            SourceName::Git => "git",
+            SourceName::Openspec => "openspec",
+            SourceName::Whisper => "whisper",
+            SourceName::Curation => "curation",
+        }
+    }
+
+    /// Parse a declared source by its envelope label.
+    pub fn parse(raw: &str) -> Option<SourceName> {
+        SourceName::ALL
+            .iter()
+            .copied()
+            .find(|source| source.label() == raw)
+    }
 
     /// Index of this source in the fixed declaration order.
     pub fn declaration_order(self) -> usize {
