@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-14T20:56:37.691930804Z",
+    "generated_at": "2026-12-14T20:56:53.293289972Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-14T20:53:46Z",
+        "observed_at": "2026-12-14T20:54:54Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-14T20:53:47Z",
+        "observed_at": "2026-12-14T20:56:51Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -64,7 +64,7 @@
       {
         "id": "podras-65i",
         "title": "main.rs exceeds the 400-line file gate (451)",
-        "status": "open",
+        "status": "in_progress",
         "priority": 3,
         "blocked_by": [],
         "age_days": 0,
@@ -83,21 +83,17 @@
         "age_days": 9,
         "reason": null,
         "confirmed_at": null
-      },
-      {
-        "id": "podras-65i",
-        "title": "main.rs exceeds the 400-line file gate (451)",
-        "status": "open",
-        "priority": 3,
-        "blocked_by": [],
-        "age_days": 0,
-        "reason": null,
-        "confirmed_at": null
       }
     ],
     "parked": [],
     "needs_retriage": [],
     "recent": [
+      {
+        "sha": "21cff7ee2396cffce2a2152f4b8c52674fc495f3",
+        "committed_at": "2026-12-14T20:56:51Z",
+        "subject": "refactor(dispatch): split command routing out of main.rs (podras-65i)",
+        "outcome": null
+      },
       {
         "sha": "f131ca396df4a7206ddcf23a259d97f27c74773d",
         "committed_at": "2026-12-14T20:53:47Z",
@@ -121,12 +117,6 @@
         "committed_at": "2026-12-14T20:41:33Z",
         "subject": "chore(gates): regenerate renders at recorded clock; export tracker",
         "outcome": null
-      },
-      {
-        "sha": "589571e6599845a634dc2a4279f4e9de4e868b76",
-        "committed_at": "2026-12-14T20:40:55Z",
-        "subject": "feat(brief): podras brief --fresh — source-currency gate (podras-roe)",
-        "outcome": null
       }
     ],
     "health": {
@@ -148,11 +138,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 126
+        "recent": 127
       }
     },
-    "head_sha": "f131ca396df4a7206ddcf23a259d97f27c74773d",
-    "source_hash": "676169c8db13d5fecc45b14f65c5126e50bc77b829cc0d274e744d7034e22373",
+    "head_sha": "21cff7ee2396cffce2a2152f4b8c52674fc495f3",
+    "source_hash": "306c062afdf82b8814ff72621e463232b89eddb28d946fd68ca1fc883c5cb2bf",
     "warnings": [],
     "roadmap": {
       "identity": {
