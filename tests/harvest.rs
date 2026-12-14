@@ -172,7 +172,7 @@ fn harvest_idempotent_provenance() {
     );
 
     let candidates = candidates(&second);
-    assert_eq!(candidates.len(), 3, "{second}");
+    assert_eq!(candidates.len(), 4, "{second}");
     assert_eq!(
         snapshot(&repo),
         before,

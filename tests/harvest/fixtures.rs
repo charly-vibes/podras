@@ -68,9 +68,10 @@ pub(crate) fn fixture() -> common::TempRepo {
     repo.spec_change("no-bead-change", "# Unlinked change\n");
     // The change's id and title name no tracker id, so the change stays
     // unlinked. Its commit sits inside the harvest window — where the reader
-    // dates it (git dates, not checkout mtimes) — and names the tracker so
-    // the commit itself is not an orphan candidate.
-    repo.commit_at(IN_WINDOW, "podras-abc draft spec change");
+    // dates it (git dates, not checkout mtimes) — and names no tracker either,
+    // so the same unlinked work surfaces twice: once as the change candidate,
+    // once as the commit's own orphan evidence.
+    repo.commit_at(IN_WINDOW, "draft spec change");
 
     repo.write("src/orphan.rs", "// no tracker id names this file\n");
     repo.commit_at(IN_WINDOW, "add orphan module");
@@ -153,8 +154,11 @@ pub(crate) fn assert_candidate_shape(envelope: &Value) {
         vec![
             "note_reference_unresolved",
             "orphan_commit",
+            "orphan_commit",
             "unlinked_spec_change"
         ],
+        // The unlinked change's in-window commit names no tracker either, so it
+        // is orphan evidence in its own right alongside the orphan module.
         "one candidate per item, in kind declaration order: {envelope}"
     );
 
