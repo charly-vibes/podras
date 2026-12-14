@@ -30,12 +30,12 @@ none
 
 ## Recent
 
-- 853c149dbd15ca3e0bd411ea48894af1794fce3a chore(release): podras 0.5.0 (2026-12-14T21:01:49Z)
-- 6c432465dc861124969095ff1912f1d2b1cde615 chore(gates): renders from the post-close export (export before render) (2026-12-14T20:57:58Z)
-- e69262a2694fd3db8715f60c1d12da5766c0247f chore(bd): close 65i with landing sha; export; renders at recorded clock (2026-12-14T20:56:53Z)
-- 21cff7ee2396cffce2a2152f4b8c52674fc495f3 refactor(dispatch): split command routing out of main.rs (podras-65i) (2026-12-14T20:56:51Z)
-- f131ca396df4a7206ddcf23a259d97f27c74773d chore(bd): ticket main.rs file-gate overflow from gate dispatch growth (2026-12-14T20:53:47Z)
-(130 more omitted)
+- 1997dcc0cba640589b118ae074779612d33da3a5 test(harvest): align fixtures with git-dated openspec changes (2026-12-14T21:47:12Z)
+- f3faf0f83e64dac1c8fc27867aaff5ed1dbe5c24 test(harvest): name the tracker in the in-window change commit (2026-12-14T21:43:36Z)
+- 9e3324c59e48848fea099da3039914809a5ef50d test(harvest): seed the unlinked change inside the harvest window (2026-12-14T21:42:25Z)
+- 0ac9c418812ecdc4b73c5c5b7770a7022d3bf866 fix(brief): date openspec changes from git, not checkout mtimes (2026-12-14T21:41:15Z)
+- 64d61e0737b32edcf5bc341014e23b3efd9a009f chore(release): 0.5.0 renders from committed whisper state (2026-12-14T21:20:03Z)
+(136 more omitted)
 
 ## Health + confidence
 
@@ -48,11 +48,11 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
 | beads | present | 2026-12-14T20:56:53Z | fresh | none |
-| git | present | 2026-12-14T21:01:49Z | fresh | none |
-| openspec | present | 2026-12-14T20:40:08Z | fresh | none |
+| git | present | 2026-12-14T21:47:12Z | fresh | none |
+| openspec | present | 2026-12-14T20:40:55Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-14T21:18:53Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-14T21:47:13Z; per-source observed_at and staleness are listed above.

@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-14T21:18:53.156047659Z",
+    "generated_at": "2026-12-14T21:47:13.937678718Z",
     "sources": [
       {
         "name": "beads",
@@ -18,14 +18,14 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-14T21:01:49Z",
+        "observed_at": "2026-12-14T21:47:12Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "openspec",
         "status": "present",
-        "observed_at": "2026-12-14T20:40:08.348310254Z",
+        "observed_at": "2026-12-14T20:40:55Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -79,33 +79,33 @@
     "needs_retriage": [],
     "recent": [
       {
-        "sha": "853c149dbd15ca3e0bd411ea48894af1794fce3a",
-        "committed_at": "2026-12-14T21:01:49Z",
-        "subject": "chore(release): podras 0.5.0",
+        "sha": "1997dcc0cba640589b118ae074779612d33da3a5",
+        "committed_at": "2026-12-14T21:47:12Z",
+        "subject": "test(harvest): align fixtures with git-dated openspec changes",
         "outcome": null
       },
       {
-        "sha": "6c432465dc861124969095ff1912f1d2b1cde615",
-        "committed_at": "2026-12-14T20:57:58Z",
-        "subject": "chore(gates): renders from the post-close export (export before render)",
+        "sha": "f3faf0f83e64dac1c8fc27867aaff5ed1dbe5c24",
+        "committed_at": "2026-12-14T21:43:36Z",
+        "subject": "test(harvest): name the tracker in the in-window change commit",
         "outcome": null
       },
       {
-        "sha": "e69262a2694fd3db8715f60c1d12da5766c0247f",
-        "committed_at": "2026-12-14T20:56:53Z",
-        "subject": "chore(bd): close 65i with landing sha; export; renders at recorded clock",
+        "sha": "9e3324c59e48848fea099da3039914809a5ef50d",
+        "committed_at": "2026-12-14T21:42:25Z",
+        "subject": "test(harvest): seed the unlinked change inside the harvest window",
         "outcome": null
       },
       {
-        "sha": "21cff7ee2396cffce2a2152f4b8c52674fc495f3",
-        "committed_at": "2026-12-14T20:56:51Z",
-        "subject": "refactor(dispatch): split command routing out of main.rs (podras-65i)",
+        "sha": "0ac9c418812ecdc4b73c5c5b7770a7022d3bf866",
+        "committed_at": "2026-12-14T21:41:15Z",
+        "subject": "fix(brief): date openspec changes from git, not checkout mtimes",
         "outcome": null
       },
       {
-        "sha": "f131ca396df4a7206ddcf23a259d97f27c74773d",
-        "committed_at": "2026-12-14T20:53:47Z",
-        "subject": "chore(bd): ticket main.rs file-gate overflow from gate dispatch growth",
+        "sha": "64d61e0737b32edcf5bc341014e23b3efd9a009f",
+        "committed_at": "2026-12-14T21:20:03Z",
+        "subject": "chore(release): 0.5.0 renders from committed whisper state",
         "outcome": null
       }
     ],
@@ -128,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 130
+        "recent": 136
       }
     },
-    "head_sha": "853c149dbd15ca3e0bd411ea48894af1794fce3a",
-    "source_hash": "131b99455f24a2cc241027207dd4c71915be15a353f3f6b4eb1722d98eecacd6",
+    "head_sha": "1997dcc0cba640589b118ae074779612d33da3a5",
+    "source_hash": "bc9b10c2f8ae9fd8b3ca094372867a7fe614c3dbbe76c00b4e2d9bba216b09bf",
     "warnings": [],
     "roadmap": {
       "identity": {
