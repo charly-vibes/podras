@@ -30,12 +30,12 @@ none
 
 ## Recent
 
+- 6c432465dc861124969095ff1912f1d2b1cde615 chore(gates): renders from the post-close export (export before render) (2026-12-14T20:57:58Z)
 - e69262a2694fd3db8715f60c1d12da5766c0247f chore(bd): close 65i with landing sha; export; renders at recorded clock (2026-12-14T20:56:53Z)
 - 21cff7ee2396cffce2a2152f4b8c52674fc495f3 refactor(dispatch): split command routing out of main.rs (podras-65i) (2026-12-14T20:56:51Z)
 - f131ca396df4a7206ddcf23a259d97f27c74773d chore(bd): ticket main.rs file-gate overflow from gate dispatch growth (2026-12-14T20:53:47Z)
 - 884e09eb6954e167da30a0b79b1a4926f7fe432d fix(review): land all nine rule-of-5 findings (2026-12-14T20:53:04Z)
-- b5e4d2fbe1989ca86e1d09a08b4641637079d5c3 chore(bd): roe close evidence with landing sha (2026-12-14T20:42:33Z)
-(128 more omitted)
+(129 more omitted)
 
 ## Health + confidence
 
@@ -48,11 +48,11 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
 | beads | present | 2026-12-14T20:56:53Z | fresh | none |
-| git | present | 2026-12-14T20:56:53Z | fresh | none |
+| git | present | 2026-12-14T20:57:58Z | fresh | none |
 | openspec | present | 2026-12-14T20:40:08Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-14T20:57:58Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-14T21:01:29Z; per-source observed_at and staleness are listed above.

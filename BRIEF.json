@@ -1,12 +1,12 @@
 {
   "ok": true,
   "envelope_version": "0.1",
-  "cli_version": "0.4.0",
+  "cli_version": "0.5.0",
   "envelope_kind": "ok",
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-12",
-    "generated_at": "2026-12-14T20:57:58.643185615Z",
+    "generated_at": "2026-12-14T21:01:29.887587292Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-14T20:56:53Z",
+        "observed_at": "2026-12-14T20:57:58Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -79,6 +79,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "6c432465dc861124969095ff1912f1d2b1cde615",
+        "committed_at": "2026-12-14T20:57:58Z",
+        "subject": "chore(gates): renders from the post-close export (export before render)",
+        "outcome": null
+      },
+      {
         "sha": "e69262a2694fd3db8715f60c1d12da5766c0247f",
         "committed_at": "2026-12-14T20:56:53Z",
         "subject": "chore(bd): close 65i with landing sha; export; renders at recorded clock",
@@ -101,12 +107,6 @@
         "committed_at": "2026-12-14T20:53:04Z",
         "subject": "fix(review): land all nine rule-of-5 findings",
         "outcome": null
-      },
-      {
-        "sha": "b5e4d2fbe1989ca86e1d09a08b4641637079d5c3",
-        "committed_at": "2026-12-14T20:42:33Z",
-        "subject": "chore(bd): roe close evidence with landing sha",
-        "outcome": null
       }
     ],
     "health": {
@@ -128,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 128
+        "recent": 129
       }
     },
-    "head_sha": "e69262a2694fd3db8715f60c1d12da5766c0247f",
-    "source_hash": "09664be35be8e918df65047014a1fa7a26b6c1263c48b422ae8520b8303d3573",
+    "head_sha": "6c432465dc861124969095ff1912f1d2b1cde615",
+    "source_hash": "0967cd3dfffdace2a7738b5dd8a4212b3ee5e0b932437cef03469b62d797b51d",
     "warnings": [],
     "roadmap": {
       "identity": {
