@@ -7,6 +7,7 @@
 //! Rationale: the binary stays a thin CLI boundary; every behavior worth
 //! testing lives in the library.
 
+pub mod agents_doc;
 pub mod brief;
 pub mod capabilities;
 pub mod commands;

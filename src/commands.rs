@@ -380,6 +380,16 @@ pub fn schema() -> Result<()> {
     Ok(())
 }
 
+/// Print the podras agent guide to stdout (`podras agents-doc`).
+///
+/// The guide is static (`crate::agents_doc::GUIDE`): `ddl agents sync`
+/// captures it per podras version and copies the `<!-- always -->` section
+/// verbatim into the root agent block (DDL-5e98.2.7).
+pub fn agents_doc() -> Result<()> {
+    print!("{}", crate::agents_doc::GUIDE);
+    Ok(())
+}
+
 /// Print a genesis envelope as pretty JSON, trimming the trailing newline.
 fn print_genesis_envelope<T: serde::Serialize>(
     envelope: genesis::envelope::Envelope<T>,

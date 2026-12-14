@@ -56,6 +56,8 @@ enum Command {
     Init,
     /// Emit the brief JSON Schema.
     Schema,
+    /// Print the podras agent guide for ddl's progressive agent docs.
+    AgentsDoc,
     /// Check podras's adopted surfaces and report their health.
     Doctor(DoctorArgs),
     /// Discover and validate podras's human-owned config files (read-only).
@@ -329,6 +331,7 @@ fn run(cli: Cli) -> miette::Result<()> {
             podras::commands::init(&repo).map_err(into_report)
         }
         Command::Schema => podras::commands::schema().map_err(into_report),
+        Command::AgentsDoc => podras::commands::agents_doc().map_err(into_report),
         Command::Doctor(args) => {
             let repo = repository()?;
             podras::commands::doctor(&repo, args.fix, format, verbosity).map_err(into_report)
