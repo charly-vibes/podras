@@ -17,7 +17,13 @@ use assert_cmd::Command;
 /// The guide text between the always markers, which `ddl agents sync` copies
 /// verbatim; panics unless both markers appear exactly once.
 fn always_section(stdout: &str) -> &str {
+    let open = stdout
+        .find("<!-- always -->")
+        .expect("exactly one always opener");
     let rest = &stdout[open + "<!-- always -->".len()..];
+    let close_rel = rest
+        .find("<!-- /always -->")
+        .expect("exactly one always closer");
     &rest[..close_rel]
 }
 
