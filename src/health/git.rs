@@ -98,7 +98,17 @@ pub(super) fn orphan_commits(inputs: &BriefInputs, evaluation: NaiveDate) -> Opt
     })
 }
 
+/// GitHub's mechanical merge subjects (`Merge pull request #N …`,
+/// `Merge branch …`). They never carry a tracker id, yet every merge lands in
+/// the horizon window — counting them would churn the orphan signal (and the
+/// committed renders that carry it) on each merge, including the render CI
+/// itself checks out. Mechanical commits are fleet evidence, not orphan work.
+fn is_merge_commit(event: &RecentEvent) -> bool {
+    event.subject.starts_with("Merge pull request ") || event.subject.starts_with("Merge branch ")
+}
+
 /// Window commits whose subject names no tracker id or open work-item path.
+/// Mechanical merge commits are excluded (see [`is_merge_commit`]).
 fn unlinked_commits<'a>(
     beads: &BeadsSummary,
     git: &'a GitSummary,
@@ -107,9 +117,10 @@ fn unlinked_commits<'a>(
     let known = tracker_ids(beads);
     let prefixes = tracker_prefixes(beads);
     let paths = open_work_paths(beads);
-    let mut orphans: Vec<&RecentEvent> = git
+    let mut orphans: Vec<&'a RecentEvent> = git
         .recent
         .iter()
+        .filter(|event| !is_merge_commit(event))
         .filter(|event| within_window(event.committed_at.date_naive(), evaluation))
         .filter(|event| {
             !names_tracker(&event.subject, &known, &prefixes)

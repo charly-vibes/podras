@@ -165,6 +165,42 @@ fn stuck_project_fires_when_in_flight_and_history_is_old() {
     );
 }
 
+/// Merge commits are mechanical and never tracker-linked; they must not
+/// surface as orphan evidence or they churn every render at each merge.
+#[test]
+fn orphan_commits_skip_mechanical_merge_commits() {
+    let inputs = Scenario {
+        open: vec![],
+        recent: vec![
+            event(
+                "m1",
+                "Merge pull request #7 from charly-vibes/feat/x",
+                "2026-11-10",
+            ),
+            event(
+                "m2",
+                "Merge branch 'main' of github.com:charly-vibes/podras",
+                "2026-11-11",
+            ),
+            event("z9", "unlinked real work", "2026-11-12"),
+        ],
+        ..Scenario::default()
+    }
+    .inputs();
+
+    let signal = firing(&inputs, SignalKind::OrphanCommits);
+    assert!(
+        !signal.reason.contains("m1") && !signal.reason.contains("m2"),
+        "merge commits fired as orphans: {}",
+        signal.reason
+    );
+    assert!(
+        signal.reason.contains("z9"),
+        "unlinked non-merge commit must still fire: {}",
+        signal.reason
+    );
+}
+
 #[test]
 fn focus_closed_fires_when_focused_id_is_not_open() {
     let inputs = Scenario {
