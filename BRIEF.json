@@ -1,12 +1,12 @@
 {
   "ok": true,
   "envelope_version": "0.1",
-  "cli_version": "0.5.0",
+  "cli_version": "0.5.1",
   "envelope_kind": "ok",
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-15",
-    "generated_at": "2026-12-15T18:45:10.049513349Z",
+    "generated_at": "2026-12-15T19:59:03.295457344Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-15T18:44:51Z",
+        "observed_at": "2026-12-15T19:39:40Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -39,13 +39,13 @@
       {
         "name": "curation",
         "status": "present",
-        "observed_at": "2026-11-18T21:12:09.553748409Z",
-        "staleness": "stale",
+        "observed_at": "2026-12-15T19:58:32.865334423Z",
+        "staleness": "fresh",
         "detail": null
       }
     ],
     "curation": {
-      "updated_at": "2026-11-18T21:12:09.553748409Z",
+      "updated_at": "2026-12-15T19:58:32.865334423Z",
       "confirmed_at": null
     },
     "purpose_lite": null,
@@ -57,8 +57,26 @@
     "needs_retriage": [],
     "recent": [
       {
-        "sha": "54607a17cdffa01859afd176b4fcf23c2a163ac6",
-        "committed_at": "2026-12-15T18:44:51Z",
+        "sha": "7072eab185fb897ff5ff360afe73ff5c1839f22d",
+        "committed_at": "2026-12-15T19:39:40Z",
+        "subject": "chore: micro-pass follow-up - add .wai symlink for released wai",
+        "outcome": null
+      },
+      {
+        "sha": "b67caf1e14daa8472d98dff8b1c35601a197279f",
+        "committed_at": "2026-12-15T19:37:39Z",
+        "subject": "chore: micro-pass follow-up - bump CI bootstrap ddl 0.14.2 to 0.15.1",
+        "outcome": null
+      },
+      {
+        "sha": "39242e304418622edd5e4cdc97093c8e83e3b501",
+        "committed_at": "2026-12-15T19:37:07Z",
+        "subject": "chore: micro-pass - bajan 0.4.2, ddl 0.15.1 bootstrap, wai relocation symlink",
+        "outcome": null
+      },
+      {
+        "sha": "b8e981d138ffa92c989dd0b5034bdb54a92f4531",
+        "committed_at": "2026-12-15T18:45:17Z",
         "subject": "chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape",
         "outcome": null
       },
@@ -66,24 +84,6 @@
         "sha": "d8fb0191c5e93eda1672cede44299e48eb4f160f",
         "committed_at": "2026-12-15T17:57:11Z",
         "subject": "Merge pull request #6 from charly-vibes/feat/drift-merge-commits",
-        "outcome": null
-      },
-      {
-        "sha": "04ac156783d40ce70a0ba0d17496e4352ac724c2",
-        "committed_at": "2026-12-15T17:53:40Z",
-        "subject": "chore: renders at recorded clock (podras-ply)",
-        "outcome": null
-      },
-      {
-        "sha": "0a50daef5ca616a817ec5396a12b2a7df1ee5131",
-        "committed_at": "2026-12-15T17:53:36Z",
-        "subject": "fix(health): also exclude the sha-pair PR merge-ref subject from orphan_commits (DDL-v7xd, podras-ply)",
-        "outcome": null
-      },
-      {
-        "sha": "e3368cb9fde8bd6a679ae53e4c45c1a1dee0b598",
-        "committed_at": "2026-12-15T17:52:52Z",
-        "subject": "chore: renders at recorded clock (podras-ply)",
         "outcome": null
       }
     ],
@@ -97,11 +97,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 152
+        "recent": 155
       }
     },
-    "head_sha": "54607a17cdffa01859afd176b4fcf23c2a163ac6",
-    "source_hash": "3ddd588ec516069ff4d38c61e204f17bbd252024ed864d2f95662b9a17c184b0",
+    "head_sha": "7072eab185fb897ff5ff360afe73ff5c1839f22d",
+    "source_hash": "d0cde063601d719705ef1dabf0453a0dab04d3dc6949c940f92ec618ca4f4408",
     "warnings": [
       {
         "source": "beads",
