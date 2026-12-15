@@ -202,12 +202,16 @@ fn write_envelope_splits_streams() {
     );
 
     // The committed renders match a fresh render of the same inputs; the
-    // output directory must already exist.
+    // output directory must already exist. The narrative carries a
+    // wall-clock `generated_at` stamp, so compare with that line dropped:
+    // two writes a second apart are otherwise equal, and the raw comparison
+    // flakes whenever the writes straddle a second boundary. The drift gate
+    // normalizes the same stamp (`strip_brief_volatile_markdown`).
     std::fs::create_dir(repo.root().join("fresh")).expect("create fresh output directory");
     piped(&repo, &["brief", "--write", "--out-dir", "fresh"]);
     assert_eq!(
-        repo.read("BRIEF.md"),
-        repo.read("fresh/BRIEF.md"),
+        without_generated_at(&repo.read("BRIEF.md")),
+        without_generated_at(&repo.read("fresh/BRIEF.md")),
         "committed render matches a fresh render"
     );
     let written: Value =
@@ -226,6 +230,15 @@ fn write_envelope_splits_streams() {
         written["data"]["schema_version"].is_string(),
         "the payload schema_version is a real field, not a shared absence: {written}"
     );
+}
+
+/// Drop the `Freshness: generated_at <wall clock>` line the write stamps in.
+fn without_generated_at(markdown: &str) -> String {
+    markdown
+        .lines()
+        .filter(|line| !line.starts_with("Freshness: generated_at "))
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 #[test]
