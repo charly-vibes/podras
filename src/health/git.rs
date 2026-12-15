@@ -98,7 +98,40 @@ pub(super) fn orphan_commits(inputs: &BriefInputs, evaluation: NaiveDate) -> Opt
     })
 }
 
+/// GitHub's mechanical merge subjects. They never carry a tracker id, yet
+/// every merge lands in the horizon window — counting them would churn the
+/// orphan signal (and the committed renders that carry it) on each merge,
+/// including the render CI itself checks out. Mechanical commits are fleet
+/// evidence, not orphan work.
+fn is_merge_commit(event: &RecentEvent) -> bool {
+    let subject = event.subject.as_str();
+    subject.starts_with("Merge pull request ")
+        || subject.starts_with("Merge branch ")
+        || is_sha_merge_ref(subject)
+}
+
+/// The pre-merge PR checkout's own subject (`refs/pull/N/merge`): CI renders
+/// at `Merge <head-sha> into <base-sha>` before the titled
+/// `Merge pull request #N` commit lands on main, so both shapes must match.
+fn is_sha_merge_ref(subject: &str) -> bool {
+    let Some(rest) = subject.strip_prefix("Merge ") else {
+        return false;
+    };
+    let Some((head, tail)) = rest.split_once(' ') else {
+        return false;
+    };
+    let Some((into, base)) = tail.split_once(' ') else {
+        return false;
+    };
+    into == "into" && is_full_sha(head) && is_full_sha(base)
+}
+
+fn is_full_sha(token: &str) -> bool {
+    token.len() == 40 && token.chars().all(|c| c.is_ascii_hexdigit())
+}
+
 /// Window commits whose subject names no tracker id or open work-item path.
+/// Mechanical merge commits are excluded (see [`is_merge_commit`]).
 fn unlinked_commits<'a>(
     beads: &BeadsSummary,
     git: &'a GitSummary,
@@ -107,9 +140,10 @@ fn unlinked_commits<'a>(
     let known = tracker_ids(beads);
     let prefixes = tracker_prefixes(beads);
     let paths = open_work_paths(beads);
-    let mut orphans: Vec<&RecentEvent> = git
+    let mut orphans: Vec<&'a RecentEvent> = git
         .recent
         .iter()
+        .filter(|event| !is_merge_commit(event))
         .filter(|event| within_window(event.committed_at.date_naive(), evaluation))
         .filter(|event| {
             !names_tracker(&event.subject, &known, &prefixes)
