@@ -69,9 +69,6 @@ jobs:
       # `Unverified-build`, design D3), then let the shims dir lead PATH
       # for the job. ddl itself is the bootstrap binary — the lock's ddl
       # row is satisfied by the running resolver.
-      # DDL_ALLOW_UNVERIFIED_RELEASE authorizes the legacy rows (podras
-      # 0.3.0 — this repo's own tool — plus the fleet rows whose releases
-      # predate checksummed releases) via the documented DDL-yts escape.
       - name: Bootstrap ddl (pinned release, checksum-verified)
         run: |
           tmp=$(mktemp -d)
@@ -88,8 +85,6 @@ jobs:
         run: ddl sync --locked
 
       - name: Provision the declared environment (store + shims)
-        env:
-          DDL_ALLOW_UNVERIFIED_RELEASE: "1"
         run: |
           for t in ah bajan bd dont kaya openspec podras pretender sad testaruda wai; do
             ddl install "$t"
