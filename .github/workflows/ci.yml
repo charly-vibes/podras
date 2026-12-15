@@ -4,8 +4,9 @@
 # If CI fails, run `just ci` locally to reproduce the issue.
 #
 # Security (SEC-06 / DDL-bas): every third-party action is pinned to a full
-# reviewed commit SHA, and the bd bootstrap tarball is checksum-verified
-# against a pinned SHA-256 digest before it is extracted or executed.
+# reviewed commit SHA, and the tool environment comes from the committed
+# .ddl/tools.lock — the ddl bootstrap tarball is checksum-verified against
+# the release's checksums.txt before it is extracted or executed.
 
 name: CI
 
@@ -52,28 +53,41 @@ jobs:
       - name: Install just
         uses: extractions/setup-just@dd310ad5a97d8e7b41793f8ef055398d51ad4de6 # v2.0.0
 
-      - name: Install ecosystem tools (§4 dogfood matrix, pinned)
-        run: |
-          cargo install --locked pretender@0.11.1 wai-cli@2026.11.11 dont-cli@0.2.2 testaruda@0.5.9
-          npm install -g @fission-ai/openspec@0.19.0
-
-      # The record consumes an installed kaya (SEC-06: pinned like every other
-      # ecosystem tool — a broken upstream release cannot break this repo's CI).
-      - name: Install kaya (pinned)
-        run: cargo install --locked kaya-vibes@0.4.1  # bin: kaya (crate renamed upstream from kaya)
-
-      - name: Install bd (beads, pinned §4, checksum-verified)
+      # §4 (as amended by DDL-5e98.1.12): the committed .ddl/tools.lock is
+      # the install source. Bootstrap ddl from its pinned release
+      # (checksums.txt-verified), verify the environment applies without
+      # drift, provision every declared tool through `ddl install`
+      # (checksum-verified release channel into the shared store; the
+      # cargo/npm channels install with --root/--prefix as
+      # `Unverified-build`, design D3), then let the shims dir lead PATH
+      # for the job. ddl itself is the bootstrap binary — the lock's ddl
+      # row is satisfied by the running resolver.
+      # DDL_ALLOW_UNVERIFIED_RELEASE authorizes the legacy rows (podras
+      # 0.3.0 — this repo's own tool — plus the fleet rows whose releases
+      # predate checksummed releases) via the documented DDL-yts escape.
+      - name: Bootstrap ddl (pinned release, checksum-verified)
         run: |
           tmp=$(mktemp -d)
-          curl -fsSL https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_amd64.tar.gz -o "$tmp/bd.tgz"
-          # SEC-06: verify the archive against a pinned SHA-256 digest BEFORE
-          # extracting or executing anything from it. A tampered or truncated
-          # download must fail here, not run.
-          echo "175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a  $tmp/bd.tgz" | sha256sum -c -
-          # extract only the binary — the tarball also ships README/LICENSE/CHANGELOG
-          # which must not clobber the repo checkout
-          tar -xzf "$tmp/bd.tgz" -C "$tmp" bd
-          sudo mv "$tmp/bd" /usr/local/bin/bd
+          cd "$tmp"
+          # sha256sum -c checks the checksums.txt entry against the file
+          # NAME, so download under the published names.
+          curl -fsSLO https://github.com/charly-vibes/dulce-de-leche/releases/download/v0.14.2/ddl_0.14.2_linux_amd64.tar.gz
+          curl -fsSLO https://github.com/charly-vibes/dulce-de-leche/releases/download/v0.14.2/checksums.txt
+          grep 'linux_amd64' checksums.txt | sha256sum -c -
+          tar -xzf ddl_0.14.2_linux_amd64.tar.gz
+          sudo mv ddl /usr/local/bin/ddl
+
+      - name: Verify locked environment (§4, from .ddl/tools.lock)
+        run: ddl sync --locked
+
+      - name: Provision the declared environment (store + shims)
+        env:
+          DDL_ALLOW_UNVERIFIED_RELEASE: "1"
+        run: |
+          for t in ah bajan bd dont kaya openspec podras pretender sad testaruda wai; do
+            ddl install "$t"
+          done
+          echo "$HOME/.ddl/shims" >> "$GITHUB_PATH"
 
       # Run the record gates: warn on pull requests, fail on main.
       # This is the same `just record-check` developers run locally.
