@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-15",
-    "generated_at": "2026-12-15T17:52:52.386429228Z",
+    "generated_at": "2026-12-15T17:53:40.247912024Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-15T17:52:48Z",
+        "observed_at": "2026-12-15T17:53:36Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -79,6 +79,18 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "0a50daef5ca616a817ec5396a12b2a7df1ee5131",
+        "committed_at": "2026-12-15T17:53:36Z",
+        "subject": "fix(health): also exclude the sha-pair PR merge-ref subject from orphan_commits (DDL-v7xd, podras-ply)",
+        "outcome": null
+      },
+      {
+        "sha": "e3368cb9fde8bd6a679ae53e4c45c1a1dee0b598",
+        "committed_at": "2026-12-15T17:52:52Z",
+        "subject": "chore: renders at recorded clock (podras-ply)",
+        "outcome": null
+      },
+      {
         "sha": "327586b1b93dbde8ea52cae76be8c2229c819945",
         "committed_at": "2026-12-15T17:52:48Z",
         "subject": "fix(health): exclude mechanical merge commits from orphan_commits (DDL-v7xd, podras-ply)",
@@ -94,18 +106,6 @@
         "sha": "83db1a159d6e9cbe229cd83897d6855d3f53a427",
         "committed_at": "2026-12-15T17:31:01Z",
         "subject": "fix(tests): drop the generated_at stamp before comparing two brief writes (DDL-v7xd, podras-ply)",
-        "outcome": null
-      },
-      {
-        "sha": "132418340c9dd830143cc10a46a4539cbf7b5ee9",
-        "committed_at": "2026-12-15T17:25:59Z",
-        "subject": "fix(ci): check out the PR head, not the merge ref - the drift gate renders its orphan set from history (DDL-v7xd, podras-ply)",
-        "outcome": null
-      },
-      {
-        "sha": "63fc3d0b790f8f8a38d06a67ef752934fe76fa5a",
-        "committed_at": "2026-12-15T17:12:21Z",
-        "subject": "chore: renders at recorded clock (podras-ply)",
         "outcome": null
       }
     ],
@@ -128,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 147
+        "recent": 149
       }
     },
-    "head_sha": "327586b1b93dbde8ea52cae76be8c2229c819945",
-    "source_hash": "c70bbd39951cdd7b207b465aa95c68d5b9552485760078002ff1d76e34fcee8b",
+    "head_sha": "0a50daef5ca616a817ec5396a12b2a7df1ee5131",
+    "source_hash": "a8225ad08aed65d7d74858bea809110c8c2c22544f37f63179f405148c624f50",
     "warnings": [],
     "roadmap": {
       "identity": {

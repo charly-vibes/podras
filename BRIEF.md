@@ -30,12 +30,12 @@ none
 
 ## Recent
 
+- 0a50daef5ca616a817ec5396a12b2a7df1ee5131 fix(health): also exclude the sha-pair PR merge-ref subject from orphan_commits (DDL-v7xd, podras-ply) (2026-12-15T17:53:36Z)
+- e3368cb9fde8bd6a679ae53e4c45c1a1dee0b598 chore: renders at recorded clock (podras-ply) (2026-12-15T17:52:52Z)
 - 327586b1b93dbde8ea52cae76be8c2229c819945 fix(health): exclude mechanical merge commits from orphan_commits (DDL-v7xd, podras-ply) (2026-12-15T17:52:48Z)
 - aa64ef970ccf90839f5b6ffb042049a52e7988a6 Merge pull request #5 from charly-vibes/feat/release-v0.5.1 (2026-12-15T17:34:50Z)
 - 83db1a159d6e9cbe229cd83897d6855d3f53a427 fix(tests): drop the generated_at stamp before comparing two brief writes (DDL-v7xd, podras-ply) (2026-12-15T17:31:01Z)
-- 132418340c9dd830143cc10a46a4539cbf7b5ee9 fix(ci): check out the PR head, not the merge ref - the drift gate renders its orphan set from history (DDL-v7xd, podras-ply) (2026-12-15T17:25:59Z)
-- 63fc3d0b790f8f8a38d06a67ef752934fe76fa5a chore: renders at recorded clock (podras-ply) (2026-12-15T17:12:21Z)
-(147 more omitted)
+(149 more omitted)
 
 ## Health + confidence
 
@@ -48,11 +48,11 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
 | beads | present | 2026-12-14T21:53:40Z | fresh | none |
-| git | present | 2026-12-15T17:52:48Z | fresh | none |
+| git | present | 2026-12-15T17:53:36Z | fresh | none |
 | openspec | present | 2026-12-14T20:40:55Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-15T17:52:52Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-15T17:53:40Z; per-source observed_at and staleness are listed above.
