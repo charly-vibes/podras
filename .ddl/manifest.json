@@ -1,0 +1,13 @@
+{
+  "ddl_version": "0.15.0",
+  "migration_state": "none",
+  "tools": {
+    "podras": {
+      "installed": "0.3.0",
+      "source": "environment",
+      "status": "installed",
+      "compatible": ">=0.0.0"
+    }
+  },
+  "inited": []
+}
