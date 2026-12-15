@@ -41,6 +41,13 @@ jobs:
           # and the render drift gate regenerates the git-reader section —
           # both need the same history the local renders were built from.
           fetch-depth: 0
+          # PR runs must check out the exact head the committed renders were
+          # written at, not GitHub's synthetic merge ref: the merge commit is
+          # itself an unlinked commit in the drift gate's 14-day orphan set,
+          # so a fresh render at the merge ref never matches the committed
+          # renders (they cannot contain a commit that exists only on the
+          # runner). Empty on push events — falls back to the pushed ref.
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
