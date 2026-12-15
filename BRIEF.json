@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-15",
-    "generated_at": "2026-12-15T16:58:16.891763842Z",
+    "generated_at": "2026-12-15T17:12:21.570414727Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-15T15:41:59Z",
+        "observed_at": "2026-12-15T17:12:09Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -79,6 +79,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "4f8bdc45a85cfba9d56190d41e80b3689e7ced55",
+        "committed_at": "2026-12-15T17:12:09Z",
+        "subject": "chore(release): bump to 0.5.1, add CHANGELOG (DDL-v7xd, podras-ply)",
+        "outcome": null
+      },
+      {
         "sha": "8caee1d7390d4b9dc01dec4535d7053f8e662204",
         "committed_at": "2026-12-15T15:41:59Z",
         "subject": "Merge pull request #4 from charly-vibes/feat/ddl-5f0m-env-rollout",
@@ -101,12 +107,6 @@
         "committed_at": "2026-12-14T21:53:41Z",
         "subject": "chore(bd): ply note — 0.5.0 also shipped without tap channels",
         "outcome": null
-      },
-      {
-        "sha": "7aa74a19921e23d96edc2ea98f7ff4d8c67774f8",
-        "committed_at": "2026-12-14T21:47:14Z",
-        "subject": "chore(gates): renders at recorded clock",
-        "outcome": null
       }
     ],
     "health": {
@@ -128,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 141
+        "recent": 142
       }
     },
-    "head_sha": "8caee1d7390d4b9dc01dec4535d7053f8e662204",
-    "source_hash": "5f6b1e3f39ebe78a27245ff582d6f1df94d8d198fb3ef0551a990414f6b541a4",
+    "head_sha": "4f8bdc45a85cfba9d56190d41e80b3689e7ced55",
+    "source_hash": "e13fdf666a95eec8c67f62e92bbcdabe928bc92000e726989ad4618909c59a96",
     "warnings": [],
     "roadmap": {
       "identity": {

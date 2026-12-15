@@ -30,12 +30,12 @@ none
 
 ## Recent
 
+- 4f8bdc45a85cfba9d56190d41e80b3689e7ced55 chore(release): bump to 0.5.1, add CHANGELOG (DDL-v7xd, podras-ply) (2026-12-15T17:12:09Z)
 - 8caee1d7390d4b9dc01dec4535d7053f8e662204 Merge pull request #4 from charly-vibes/feat/ddl-5f0m-env-rollout (2026-12-15T15:41:59Z)
 - 3d9b938dba1af2fe6ae4124f241ac78bfe4c5cd8 fix(ci): the smoke runs ah - declare ah 0.13.0 as a repo-local row (a gate tool outside the fleet pins, registry-managed) (2026-12-15T14:33:14Z)
 - f72e47b0a73c554b1b87edae28a07960523a7391 chore: declare the tool environment and convert CI to the lock (DDL-5f0m) (2026-12-15T14:31:56Z)
 - d3c5a82756d52599fba985cd925373b9c3bd7b0a chore(bd): ply note — 0.5.0 also shipped without tap channels (2026-12-14T21:53:41Z)
-- 7aa74a19921e23d96edc2ea98f7ff4d8c67774f8 chore(gates): renders at recorded clock (2026-12-14T21:47:14Z)
-(141 more omitted)
+(142 more omitted)
 
 ## Health + confidence
 
@@ -48,11 +48,11 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
 | beads | present | 2026-12-14T21:53:40Z | fresh | none |
-| git | present | 2026-12-15T15:41:59Z | fresh | none |
+| git | present | 2026-12-15T17:12:09Z | fresh | none |
 | openspec | present | 2026-12-14T20:40:55Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | fresh | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-15T16:58:16Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-15T17:12:21Z; per-source observed_at and staleness are listed above.
