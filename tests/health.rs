@@ -182,6 +182,11 @@ fn orphan_commits_skip_mechanical_merge_commits() {
                 "Merge branch 'main' of github.com:charly-vibes/podras",
                 "2026-11-11",
             ),
+            event(
+                "m3",
+                "Merge 63fc3d0b790f8f8a38d06a67ef752934fe76fa5a into 8caee1d7390d4b9dc01dec4535d7053f8e662204",
+                "2026-11-11",
+            ),
             event("z9", "unlinked real work", "2026-11-12"),
         ],
         ..Scenario::default()
@@ -190,7 +195,9 @@ fn orphan_commits_skip_mechanical_merge_commits() {
 
     let signal = firing(&inputs, SignalKind::OrphanCommits);
     assert!(
-        !signal.reason.contains("m1") && !signal.reason.contains("m2"),
+        !signal.reason.contains("m1")
+            && !signal.reason.contains("m2")
+            && !signal.reason.contains("m3"),
         "merge commits fired as orphans: {}",
         signal.reason
     );
