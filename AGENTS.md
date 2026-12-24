@@ -1,3 +1,52 @@
+<!-- BEADS:START -->
+<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
+## Beads Issue Tracker
+
+This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
+
+### Quick Reference
+
+```bash
+bd ready              # Find available work
+bd show <id>          # View issue details
+bd update <id> --claim  # Claim work
+bd close <id>         # Complete work
+```
+
+### Rules
+
+- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
+- Run `bd prime` for detailed command reference and session close protocol
+- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
+
+## Session Completion
+
+**When ending a work session**, you MUST complete ALL steps below. Work is NOT complete until `git push` succeeds.
+
+**MANDATORY WORKFLOW:**
+
+1. **File issues for remaining work** - Create issues for anything that needs follow-up
+2. **Run quality gates** (if code changed) - Tests, linters, builds
+3. **Update issue status** - Close finished work, update in-progress items
+4. **PUSH TO REMOTE** - This is MANDATORY.
+5. **Clean up** - Clear stashes, prune remote branches
+6. **Verify** - All changes committed AND pushed
+7. **Hand off** - Provide context for next session
+<!-- END BEADS INTEGRATION -->
+<!-- BEADS:END -->
+
+<!-- DONT:START -->
+# DONT MANAGED BLOCK — DO NOT EDIT
+
+This project uses `dont` for grounded-claim workflow.
+
+At session start run `dont prime --json`.
+
+Canonical agent instructions: `.dont/AGENTS.md`.
+
+Edits inside this managed block will be overwritten by `dont doctor --fix`.
+<!-- DONT:END -->
+
 <!-- PODRAS:START -->
 ## podras
 
@@ -35,7 +84,7 @@ to orient yourself.
 Detected workflow tools:
 - **wai** — research, reasoning, and design decisions
 - **beads** — issue tracking (tasks, bugs, dependencies). CLI command: **`bd`** (not `beads`)
-- **openspec** — specifications and change proposals (see `openspec/AGENTS.md`)
+- **openspec** — specifications and change proposals (see `openspec/config.yaml` and the `openspec-*` skills in `.agents/skills/`)
 
 > **CRITICAL**: Apply TDD and Tidy First throughout — not just when writing code:
 > - **Planning/task creation**: each ticket should map to a red→green→refactor cycle; refactoring tasks must be separate tickets from feature tasks.
@@ -76,27 +125,8 @@ Read it at the start of your first session or when you need detailed guidance.
 Keep this managed block so `wai init` can refresh the instructions.
 
 
-<!-- provenance: generator=wai version=0.13.0 source=WAI sha=3e02f7c4 -->
+<!-- provenance: generator=wai version=0.13.0 source=WAI sha=c2520444 -->
 <!-- WAI:END -->
-
-<!-- OPENSPEC:START -->
-# OpenSpec Instructions
-
-These instructions are for AI assistants working in this project.
-
-Always open `@/openspec/AGENTS.md` when the request:
-- Mentions planning or proposals (words like proposal, spec, change, plan)
-- Introduces new capabilities, breaking changes, architecture shifts, or big performance/security work
-- Sounds ambiguous and you need the authoritative spec before coding
-
-Use `@/openspec/AGENTS.md` to learn:
-- How to create and apply change proposals
-- Spec format and conventions
-- Project structure and guidelines
-
-Keep this managed block so 'openspec update' can refresh the instructions.
-
-<!-- OPENSPEC:END -->
 
 # Agent Instructions
 
@@ -226,24 +256,7 @@ bd prime                # Refresh Beads context
 
 **Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
 <!-- END BEADS CODEX SETUP -->
-<!-- DDL:START -->
 
-## dulce-de-leche (ddl v0.10.0)
-
-Orchestrator for the charly-vibes tool ecosystem. Run `ddl init` to
-install and configure all tools. Run `ddl status` for a health overview.
-
-Commands:
-- init     Bootstrap the toolset
-- install  Install a single tool
-- status   Show health overview
-- doctor   Run diagnostics
-- version  Show versions
-- upgrade  Update tools
-- migrate  Migrate configs
-- scope    Show active .ddl/
-
-<!-- DDL:END -->
 
 <!-- WAI:REFLECT:REF:START -->
 ## Accumulated Project Patterns
@@ -258,7 +271,28 @@ context before starting research or creating tickets.
 
 <!-- provenance: generator=wai version=0.13.0 source=WAI:REFLECT:REF sha=73879972 -->
 <!-- WAI:REFLECT:REF:END -->
-<!-- SESSION-PROTOCOL:START -->
+<!-- DDL:START -->
+## dulce-de-leche (ddl v0.15.2)
+
+Orchestrator for the charly-vibes tool ecosystem. Run `ddl init` to
+install and configure all tools. Run `ddl status` for a health overview.
+
+Commands:
+- init     Bootstrap the toolset
+- install  Install a single tool
+- status   Show health overview
+- doctor   Run diagnostics
+- version  Show versions
+- upgrade  Update tools
+- migrate  Migrate configs
+- scope    Show active .ddl/
+
+## Beads storage semantics
+
+- The live bd database is per-machine — it is never committed.
+- `.beads/issues.jsonl` is the committed export, an output of `bd export`.
+- Git is the sync mechanism: commit and pull/push the export like any
+  tracked file. There is no dolt remote and no `bd dolt push`/`bd dolt pull`.
 
 ## Session-close protocol (every harness, every session)
 
@@ -271,21 +305,24 @@ when the tracker and git reflect it. Close out with this ritual:
    before you commit).
 3. Close finished work with evidence: `bd close <id> -r "<what shipped,
    how verified>"`.
-4. Export the tracker (git is the sync mechanism; the global gitignore
-   excludes `.beads/`, hence the forced add):
-   `bd export -o .beads/issues.jsonl && git add -f .beads/issues.jsonl && git commit`
+4. Export the tracker (git is the sync mechanism; bd lives under
+   `.ddl/beads/`, which no global gitignore excludes):
+   `bd export -o .ddl/beads/issues.jsonl && git add .ddl/beads/issues.jsonl && git commit`
 5. `git pull --rebase` then `git push`. Work is NOT complete until the
    push succeeds; never say "ready to push when you are" — push.
 6. `wai close` so the next session can resume cleanly.
 
-<!-- SESSION-PROTOCOL:END -->
-<!-- BEADS-SEMANTICS:START -->
+## openspec
 
-## Beads storage semantics
+- Work from an openspec change: propose in `openspec/changes/<id>/` before building, keep tasks ticked as you go, and run `ah check --changes <id>` before declaring done.
 
-- The live bd database is per-machine — it is never committed.
-- `.beads/issues.jsonl` is the committed export, an output of `bd export`.
-- Git is the sync mechanism: commit and pull/push the export like any
-  tracked file. There is no dolt remote and no `bd dolt push`/`bd dolt pull`.
+## Guides
 
-<!-- BEADS-SEMANTICS:END -->
+Read a guide when its trigger applies:
+
+- Read when writing or validating behavioral scenarios and change bindings. — .ddl/agents/ah.md
+- Read before claiming a task is done or skipping verification. — .ddl/agents/dont.md
+- Read before proposing, changing, or archiving a spec change. — .ddl/agents/openspec.md
+- Read at session start for the project brief, focus, and parked items. — .ddl/agents/podras.md
+
+<!-- DDL:END -->

@@ -11,7 +11,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::Deserialize;
@@ -21,7 +21,34 @@ use crate::model::{SourceName, SourceState, SourceStatus, Staleness, Warning, Wo
 use crate::readers::{ReadContext, SourceRead};
 
 /// Repository-relative path of the beads export.
+///
+/// The store relocated to `.ddl/beads/` (fleet standard rollout, DDL-3jm9);
+/// the relocated export is tracked, so it is authoritative when present.
+/// The legacy `.beads/issues.jsonl` stays a fallback for unrelocated repos.
+const RELOCATED_ISSUES_PATH: &str = ".ddl/beads/issues.jsonl";
 const ISSUES_PATH: &str = ".beads/issues.jsonl";
+
+/// Resolve the export path for a repository: the relocated, tracked export
+/// wins when it exists; otherwise the legacy path (existing or not). Every
+/// beads consumer resolves through this so a relocated repo and a fresh
+/// checkout observe the same source.
+pub fn resolve_issues_path(repo: &Path) -> PathBuf {
+    let relocated = repo.join(RELOCATED_ISSUES_PATH);
+    if relocated.exists() {
+        relocated
+    } else {
+        repo.join(ISSUES_PATH)
+    }
+}
+
+/// Display name of the export path a repository actually resolves to.
+fn issues_path_label(repo: &Path) -> &'static str {
+    if repo.join(RELOCATED_ISSUES_PATH).exists() {
+        RELOCATED_ISSUES_PATH
+    } else {
+        ISSUES_PATH
+    }
+}
 
 /// One JSONL row; only fields the brief consumes are decoded.
 #[derive(Debug, Deserialize)]
@@ -123,7 +150,7 @@ pub struct IssueRecord {
 /// degrading the whole lens to an error. Malformed rows are skipped exactly as
 /// [`read`] skips them.
 pub fn read_records(repo: &Path) -> Vec<IssueRecord> {
-    let Ok(text) = fs::read_to_string(repo.join(ISSUES_PATH)) else {
+    let Ok(text) = fs::read_to_string(resolve_issues_path(repo)) else {
         return Vec::new();
     };
     parse_issues(&text)
@@ -150,8 +177,8 @@ pub fn read_records(repo: &Path) -> Vec<IssueRecord> {
 /// unparseable rows are skipped and counted into one `beads_parse_error`
 /// warning while the source stays `present`.
 pub fn read(context: &ReadContext, evaluation_date: NaiveDate) -> SourceRead<BeadsSummary> {
-    let path = context.repo_root.join(ISSUES_PATH);
-    let text = match load_export(&path) {
+    let path = resolve_issues_path(&context.repo_root);
+    let text = match load_export(&path, &context.repo_root) {
         Ok(text) => text,
         Err(reading) => return *reading,
     };
@@ -190,10 +217,15 @@ struct Classified {
 }
 
 /// Load the export, mapping absence to `missing` and other IO errors to `unreadable`.
-fn load_export(path: &Path) -> std::result::Result<String, Box<SourceRead<BeadsSummary>>> {
+fn load_export(
+    path: &Path,
+    repo_root: &Path,
+) -> std::result::Result<String, Box<SourceRead<BeadsSummary>>> {
     match fs::read_to_string(path) {
         Ok(text) => Ok(text),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Err(Box::new(missing())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            Err(Box::new(missing(issues_path_label(repo_root))))
+        }
         Err(error) => Err(Box::new(unreadable(&error))),
     }
 }
@@ -374,7 +406,7 @@ fn parse_instant(raw: Option<&str>) -> Option<DateTime<Utc>> {
 }
 
 /// Report an absent export: no data, missing status, one stable warning.
-fn missing() -> SourceRead<BeadsSummary> {
+fn missing(path_label: &str) -> SourceRead<BeadsSummary> {
     SourceRead {
         data: None,
         status: SourceStatus {
@@ -382,12 +414,12 @@ fn missing() -> SourceRead<BeadsSummary> {
             status: SourceState::Missing,
             observed_at: None,
             staleness: Staleness::Unknown,
-            detail: Some(format!("{ISSUES_PATH} does not exist")),
+            detail: Some(format!("{path_label} does not exist")),
         },
         warnings: vec![Warning {
             source: SourceName::Beads,
             code: "beads_missing".to_string(),
-            detail: format!("missing {ISSUES_PATH}"),
+            detail: format!("missing {path_label}"),
         }],
     }
 }

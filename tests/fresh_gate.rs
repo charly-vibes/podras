@@ -268,7 +268,7 @@ fn refresh_hint_table_covers_every_declared_source() {
     }
     assert_eq!(
         freshness::refresh_hint(SourceName::Beads),
-        "bd export -o .beads/issues.jsonl"
+        "bd export -o .ddl/beads/issues.jsonl"
     );
     assert_eq!(
         freshness::refresh_hint(SourceName::Curation),

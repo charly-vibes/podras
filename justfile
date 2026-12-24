@@ -58,4 +58,10 @@ record-check mode="warn" bound="60": record-verify
     python3 scripts/record-lag.py --mode {{mode}} --bound {{bound}}
 
 # Full local gate, in the same order CI runs it.
-ci: fmt lint test
+ci: fmt lint test standard-gate
+
+# Fleet standard gate: enrolled in `ddl gates standard` (fleet rollout
+# DDL-3jm9). Accepted gaps live in .ddl/standard.toml with an expiry; delete
+# them as they are fixed. Runs here and via the lefthook pre-push chain.
+standard-gate:
+    ddl gates standard
