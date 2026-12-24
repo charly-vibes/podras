@@ -1,3 +1,24 @@
+[tools.wai]
+description = "Workflow manager for AI-assisted development"
+
+[tools.wai.detector]
+type = "directory"
+path = ".wai"
+
+[tools.vampiro]
+description = "A program analysis tool for verifying compliance with laws and policies"
+
+[tools.vampiro.detector]
+type = "directory"
+path = ".vampiro"
+
+[tools.pretender]
+description = "Multi-language structural code-quality checks"
+
+[tools.pretender.detector]
+type = "file"
+path = "pretender.toml"
+
 [tools.espectacular]
 description = "Spec-test correspondence enforcer"
 
@@ -5,9 +26,9 @@ description = "Spec-test correspondence enforcer"
 type = "directory"
 path = ".espectacular"
 
-[tools.wai]
-description = "Workflow manager for AI-assisted development"
+[tools.testaruda]
+description = "Language-agnostic test selection engine"
 
-[tools.wai.detector]
-type = "directory"
-path = ".wai"
+[tools.testaruda.detector]
+type = "file"
+path = "testaruda.toml"
