@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-24",
-    "generated_at": "2026-12-24T19:47:57.769117118Z",
+    "generated_at": "2026-12-24T19:52:42.644470231Z",
     "sources": [
       {
         "name": "beads",
@@ -18,8 +18,8 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-16T00:30:24Z",
-        "staleness": "stale",
+        "observed_at": "2026-12-24T19:48:49Z",
+        "staleness": "fresh",
         "detail": null
       },
       {
@@ -99,6 +99,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "836951014a81c20fac0a586b8447215f10e5c61f",
+        "committed_at": "2026-12-24T19:48:49Z",
+        "subject": "feat(gates): enroll podras in ddl gates standard (podras-ies)",
+        "outcome": null
+      },
+      {
         "sha": "18cd24a22eacf0cfc29e9ccf2c833fb8b28878d3",
         "committed_at": "2026-12-16T00:30:24Z",
         "subject": "chore(record): capture scheduled snapshot",
@@ -121,12 +127,6 @@
         "committed_at": "2026-12-15T19:39:40Z",
         "subject": "chore: micro-pass follow-up - add .wai symlink for released wai",
         "outcome": null
-      },
-      {
-        "sha": "b67caf1e14daa8472d98dff8b1c35601a197279f",
-        "committed_at": "2026-12-15T19:37:39Z",
-        "subject": "chore: micro-pass follow-up - bump CI bootstrap ddl 0.14.2 to 0.15.1",
-        "outcome": null
       }
     ],
     "health": {
@@ -148,11 +148,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 160
+        "recent": 161
       }
     },
-    "head_sha": "18cd24a22eacf0cfc29e9ccf2c833fb8b28878d3",
-    "source_hash": "bc3f83127a1b8284b264c17a9a40f4d460d3a1e374b47e30036f73258de7f432",
+    "head_sha": "836951014a81c20fac0a586b8447215f10e5c61f",
+    "source_hash": "868ac2a7ab1bf9a411f004e767cf9de59e9e8843c815c8c8e2804d36d4940e65",
     "warnings": [],
     "roadmap": {
       "identity": {
