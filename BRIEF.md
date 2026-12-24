@@ -32,12 +32,12 @@ none
 
 ## Recent
 
+- 1fbf85d3df84e9ffc27abccc3396560a71633709 podras-ies: refresh brief renders after ddl init source changes (2026-12-24T19:52:47Z)
 - 836951014a81c20fac0a586b8447215f10e5c61f feat(gates): enroll podras in ddl gates standard (podras-ies) (2026-12-24T19:48:49Z)
 - 18cd24a22eacf0cfc29e9ccf2c833fb8b28878d3 chore(record): capture scheduled snapshot (2026-12-16T00:30:24Z)
 - 2329ea02487fbac0ac887259f0162e280958583a Merge pull request #7 from charly-vibes/feat/fleet-pass-0.15.0 (2026-12-15T20:02:45Z)
 - ec42b65c5fc3bb114881e9cc6e735365501d6351 chore: briefs re-rendered by the 0.5.1 binary this branch ships (drift gate) (2026-12-15T19:59:03Z)
-- 7072eab185fb897ff5ff360afe73ff5c1839f22d chore: micro-pass follow-up - add .wai symlink for released wai (2026-12-15T19:39:40Z)
-(161 more omitted)
+(162 more omitted)
 
 ## Health + confidence
 
@@ -50,11 +50,11 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
 | beads | present | 2026-12-24T19:46:52Z | fresh | none |
-| git | present | 2026-12-24T19:48:49Z | fresh | none |
+| git | present | 2026-12-24T19:52:47Z | fresh | none |
 | openspec | present | 2026-12-14T20:40:55Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | stale | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-24T19:52:42Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-24T20:00:45Z; per-source observed_at and staleness are listed above.

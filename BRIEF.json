@@ -6,7 +6,7 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-24",
-    "generated_at": "2026-12-24T19:52:42.644470231Z",
+    "generated_at": "2026-12-24T20:00:45.222875803Z",
     "sources": [
       {
         "name": "beads",
@@ -18,7 +18,7 @@
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-24T19:48:49Z",
+        "observed_at": "2026-12-24T19:52:47Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -99,6 +99,12 @@
     "needs_retriage": [],
     "recent": [
       {
+        "sha": "1fbf85d3df84e9ffc27abccc3396560a71633709",
+        "committed_at": "2026-12-24T19:52:47Z",
+        "subject": "podras-ies: refresh brief renders after ddl init source changes",
+        "outcome": null
+      },
+      {
         "sha": "836951014a81c20fac0a586b8447215f10e5c61f",
         "committed_at": "2026-12-24T19:48:49Z",
         "subject": "feat(gates): enroll podras in ddl gates standard (podras-ies)",
@@ -121,12 +127,6 @@
         "committed_at": "2026-12-15T19:59:03Z",
         "subject": "chore: briefs re-rendered by the 0.5.1 binary this branch ships (drift gate)",
         "outcome": null
-      },
-      {
-        "sha": "7072eab185fb897ff5ff360afe73ff5c1839f22d",
-        "committed_at": "2026-12-15T19:39:40Z",
-        "subject": "chore: micro-pass follow-up - add .wai symlink for released wai",
-        "outcome": null
       }
     ],
     "health": {
@@ -148,11 +148,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 161
+        "recent": 162
       }
     },
-    "head_sha": "836951014a81c20fac0a586b8447215f10e5c61f",
-    "source_hash": "868ac2a7ab1bf9a411f004e767cf9de59e9e8843c815c8c8e2804d36d4940e65",
+    "head_sha": "1fbf85d3df84e9ffc27abccc3396560a71633709",
+    "source_hash": "f0462ab0f99d09074465364a12259bfb194edd42b885a63d77bf84831cec95f3",
     "warnings": [],
     "roadmap": {
       "identity": {

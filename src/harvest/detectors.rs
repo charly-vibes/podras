@@ -22,9 +22,6 @@ use crate::health::links::{
     tracker_prefix,
 };
 
-/// Repository-relative path of the beads export.
-const BEADS_REL_PATH: &str = ".beads/issues.jsonl";
-
 /// Stable total order and duplicate removal.
 pub(super) fn sort_and_dedupe(candidates: &mut Vec<Candidate>) {
     candidates.sort_by(|left, right| {
@@ -120,7 +117,7 @@ pub(super) fn within_window(date: NaiveDate, evaluation: NaiveDate) -> bool {
 
 /// Every id in the full beads export, lowercased.
 fn export_ids(repo: &Path) -> BTreeSet<String> {
-    let Ok(text) = std::fs::read_to_string(repo.join(BEADS_REL_PATH)) else {
+    let Ok(text) = std::fs::read_to_string(crate::readers::beads::resolve_issues_path(repo)) else {
         return BTreeSet::new();
     };
     text.lines()

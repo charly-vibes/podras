@@ -23,8 +23,6 @@ use genesis::suite_linter::{LintResult, Severity};
 use crate::error::{Error, Result};
 use crate::roadmap::file::ROADMAP_REL_PATH;
 
-/// Repository-relative path of the beads export the readers consume.
-const BEADS_EXPORT: &str = ".beads/issues.jsonl";
 /// Repository-relative path of the openspec change directory.
 const OPENSPEC_DIR: &str = "openspec";
 /// Repository-relative path of the kaya ledger.
@@ -66,11 +64,11 @@ impl DoctorCheck for BeadsExportCheck {
     }
 
     fn run(&self, repo: &Path) -> std::result::Result<Vec<LintResult>, Box<dyn std::error::Error>> {
-        if repo.join(BEADS_EXPORT).exists() {
+        if crate::readers::beads::resolve_issues_path(repo).exists() {
             return Ok(vec![]);
         }
         Ok(vec![LintResult::with_fix(
-            format!("no {BEADS_EXPORT} export"),
+            "no beads export (expected .ddl/beads/issues.jsonl, legacy .beads/issues.jsonl)",
             Severity::Error,
             "bd export",
         )])
