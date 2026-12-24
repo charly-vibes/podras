@@ -6,19 +6,19 @@
   "data": {
     "schema_version": "brief.v1",
     "as_of": "2026-12-24",
-    "generated_at": "2026-12-24T20:00:45.222875803Z",
+    "generated_at": "2026-12-24T20:09:15.608022337Z",
     "sources": [
       {
         "name": "beads",
         "status": "present",
-        "observed_at": "2026-12-24T19:46:52Z",
+        "observed_at": "2026-12-24T20:06:14Z",
         "staleness": "fresh",
         "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-24T19:52:47Z",
+        "observed_at": "2026-12-24T20:06:14Z",
         "staleness": "fresh",
         "detail": null
       },
@@ -60,16 +60,6 @@
         "age_days": 21,
         "reason": null,
         "confirmed_at": null
-      },
-      {
-        "id": "podras-ies",
-        "title": "Enroll podras in ddl gates standard",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 0,
-        "reason": null,
-        "confirmed_at": null
       }
     ],
     "blocked": [],
@@ -83,21 +73,29 @@
         "age_days": 21,
         "reason": null,
         "confirmed_at": null
-      },
-      {
-        "id": "podras-ies",
-        "title": "Enroll podras in ddl gates standard",
-        "status": "open",
-        "priority": 2,
-        "blocked_by": [],
-        "age_days": 0,
-        "reason": null,
-        "confirmed_at": null
       }
     ],
     "parked": [],
     "needs_retriage": [],
     "recent": [
+      {
+        "sha": "56d965be1ebff646fd50cd7cc732ae47accc4276",
+        "committed_at": "2026-12-24T20:06:14Z",
+        "subject": "beads: close podras-ies",
+        "outcome": null
+      },
+      {
+        "sha": "88ad74e29910c4d7d4423e470c014b023c437d7d",
+        "committed_at": "2026-12-24T20:05:54Z",
+        "subject": "Merge pull request #10 from charly-vibes/feat/standard-gate-enroll",
+        "outcome": null
+      },
+      {
+        "sha": "4d826a2a6f356514897754db9f5a65889d325334",
+        "committed_at": "2026-12-24T20:00:54Z",
+        "subject": "podras-ies: fix: beads readers honor the relocated .ddl/beads export",
+        "outcome": null
+      },
       {
         "sha": "1fbf85d3df84e9ffc27abccc3396560a71633709",
         "committed_at": "2026-12-24T19:52:47Z",
@@ -108,24 +106,6 @@
         "sha": "836951014a81c20fac0a586b8447215f10e5c61f",
         "committed_at": "2026-12-24T19:48:49Z",
         "subject": "feat(gates): enroll podras in ddl gates standard (podras-ies)",
-        "outcome": null
-      },
-      {
-        "sha": "18cd24a22eacf0cfc29e9ccf2c833fb8b28878d3",
-        "committed_at": "2026-12-16T00:30:24Z",
-        "subject": "chore(record): capture scheduled snapshot",
-        "outcome": null
-      },
-      {
-        "sha": "2329ea02487fbac0ac887259f0162e280958583a",
-        "committed_at": "2026-12-15T20:02:45Z",
-        "subject": "Merge pull request #7 from charly-vibes/feat/fleet-pass-0.15.0",
-        "outcome": null
-      },
-      {
-        "sha": "ec42b65c5fc3bb114881e9cc6e735365501d6351",
-        "committed_at": "2026-12-15T19:59:03Z",
-        "subject": "chore: briefs re-rendered by the 0.5.1 binary this branch ships (drift gate)",
         "outcome": null
       }
     ],
@@ -148,11 +128,11 @@
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 162
+        "recent": 165
       }
     },
-    "head_sha": "1fbf85d3df84e9ffc27abccc3396560a71633709",
-    "source_hash": "f0462ab0f99d09074465364a12259bfb194edd42b885a63d77bf84831cec95f3",
+    "head_sha": "56d965be1ebff646fd50cd7cc732ae47accc4276",
+    "source_hash": "79a61998d573d0897f4d626a2988b60d167bca4b175af1d528721d86229ed487",
     "warnings": [],
     "roadmap": {
       "identity": {

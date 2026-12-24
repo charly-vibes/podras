@@ -11,7 +11,6 @@ none
 ## In flight
 
 - podras-ply — Configure TAP_GITHUB_TOKEN secret for release channel updates (status: open; priority: 1; age: 21d)
-- podras-ies — Enroll podras in ddl gates standard (status: open; priority: 2; age: 0d)
 
 ## Blocked / waiting
 
@@ -20,7 +19,6 @@ none
 ## Next / ready
 
 - podras-ply — Configure TAP_GITHUB_TOKEN secret for release channel updates (status: open; priority: 1; age: 21d)
-- podras-ies — Enroll podras in ddl gates standard (status: open; priority: 2; age: 0d)
 
 ## Parked
 
@@ -32,12 +30,12 @@ none
 
 ## Recent
 
+- 56d965be1ebff646fd50cd7cc732ae47accc4276 beads: close podras-ies (2026-12-24T20:06:14Z)
+- 88ad74e29910c4d7d4423e470c014b023c437d7d Merge pull request #10 from charly-vibes/feat/standard-gate-enroll (2026-12-24T20:05:54Z)
+- 4d826a2a6f356514897754db9f5a65889d325334 podras-ies: fix: beads readers honor the relocated .ddl/beads export (2026-12-24T20:00:54Z)
 - 1fbf85d3df84e9ffc27abccc3396560a71633709 podras-ies: refresh brief renders after ddl init source changes (2026-12-24T19:52:47Z)
 - 836951014a81c20fac0a586b8447215f10e5c61f feat(gates): enroll podras in ddl gates standard (podras-ies) (2026-12-24T19:48:49Z)
-- 18cd24a22eacf0cfc29e9ccf2c833fb8b28878d3 chore(record): capture scheduled snapshot (2026-12-16T00:30:24Z)
-- 2329ea02487fbac0ac887259f0162e280958583a Merge pull request #7 from charly-vibes/feat/fleet-pass-0.15.0 (2026-12-15T20:02:45Z)
-- ec42b65c5fc3bb114881e9cc6e735365501d6351 chore: briefs re-rendered by the 0.5.1 binary this branch ships (drift gate) (2026-12-15T19:59:03Z)
-(162 more omitted)
+(165 more omitted)
 
 ## Health + confidence
 
@@ -49,12 +47,12 @@ Health: **amber** — basis: signals — owner: none — reason: orphan_commits:
 
 | source | status | observed_at | staleness | detail |
 | --- | --- | --- | --- | --- |
-| beads | present | 2026-12-24T19:46:52Z | fresh | none |
-| git | present | 2026-12-24T19:52:47Z | fresh | none |
+| beads | present | 2026-12-24T20:06:14Z | fresh | none |
+| git | present | 2026-12-24T20:06:14Z | fresh | none |
 | openspec | present | 2026-12-14T20:40:55Z | fresh | none |
 | whisper | present | 2026-12-03T09:53:10Z | stale | none |
 | curation | present | 2026-11-18T21:12:09Z | stale | none |
 
 Curation: updated_at 2026-11-18T21:12:09Z; confirmed_at none.
 
-Freshness: generated_at 2026-12-24T20:00:45Z; per-source observed_at and staleness are listed above.
+Freshness: generated_at 2026-12-24T20:09:15Z; per-source observed_at and staleness are listed above.
